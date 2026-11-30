@@ -14,13 +14,13 @@ Paste-ready text for every external profile. Use the exact name **Dipesh Sapkota
 
 For X/Twitter, Instagram, GitHub bio, Behance, Dribbble:
 
-> Computer Engineering student at IOE Thapathali, Kathmandu. AI/ML, embedded systems, and motion design. Builder of IOE Admission Hub and Git Visualizer.
+> Computer Engineering student at IOE Thapathali, Kathmandu. AI/ML and motion design. Builder of IOE Admission Hub and Git Visualizer.
 
 ## Medium bio (about 300 characters)
 
 For DEV.to, Hashnode, Medium, YouTube channel description, Crunchbase:
 
-> Dipesh Sapkota is a Computer Engineering student at IOE Thapathali Campus (Tribhuvan University) in Kathmandu, Nepal, exploring Artificial Intelligence, Machine Learning, and embedded systems. He built IOE Admission Hub, Git Visualizer, and Sportivo, and has 4+ years of motion graphics and video editing work for 50+ clients.
+> Dipesh Sapkota is a Computer Engineering student at IOE Thapathali Campus (Tribhuvan University) in Kathmandu, Nepal, exploring Artificial Intelligence and Machine Learning. He built IOE Admission Hub, Git Visualizer, and Sportivo, and has 4+ years of motion graphics and video editing work for 50+ clients.
 
 ## LinkedIn
 
@@ -30,7 +30,7 @@ For DEV.to, Hashnode, Medium, YouTube channel description, Crunchbase:
 
 > I am a Computer Engineering student at IOE Thapathali Campus, Tribhuvan University, in Kathmandu, Nepal.
 >
-> My engineering focus is Artificial Intelligence and Machine Learning, along with embedded systems and hardware simulation (circuit analysis, microcontrollers, Proteus).
+> My engineering focus is Artificial Intelligence and Machine Learning.
 >
 > Projects:
 > - IOE Admission Hub: rank prediction, historical cutoff analysis, and priority sheet planning for IOE entrance applicants
@@ -59,7 +59,7 @@ Already live at `Dszae/Dszae` (name, bio, website, and location set; README cove
 # Dipesh Sapkota
 
 Computer Engineering student at IOE Thapathali Campus, Kathmandu, Nepal.
-AI/ML enthusiast exploring intelligent systems, embedded hardware, and motion design.
+AI/ML enthusiast exploring intelligent systems and motion design.
 
 - Portfolio: https://www.dipeshsapkota7.com.np/
 - LinkedIn: https://www.linkedin.com/in/dipeshsapkota7
@@ -73,7 +73,7 @@ AI/ML enthusiast exploring intelligent systems, embedded hardware, and motion de
 
 ## Focus areas
 
-Artificial Intelligence, Machine Learning, Embedded Systems, Circuit Analysis, Motion Graphics
+Artificial Intelligence, Machine Learning, Motion Graphics
 ```
 
 ## Article ideas for DEV.to / Hashnode
