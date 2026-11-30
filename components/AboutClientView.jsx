@@ -82,6 +82,10 @@ export default function AboutClientView({ siteSettings = {}, jsonLd = null, faqJ
                         <dd className="mt-1 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">Kathmandu, Nepal</dd>
                       </div>
                       <div>
+                        <dt className="text-[#334155] dark:text-[#94A3B8] font-semibold">Born</dt>
+                        <dd className="mt-1 font-semibold text-[#0F172A] dark:text-[#F8FAFC]"><time dateTime="2007-08-17">17 August 2007</time></dd>
+                      </div>
+                      <div>
                         <dt className="text-[#334155] dark:text-[#94A3B8] font-semibold">Institution</dt>
                         <dd className="mt-1 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">IOE Thapathali</dd>
                       </div>
