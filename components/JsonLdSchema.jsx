@@ -25,6 +25,7 @@ export const person = {
   mainEntityOfPage: `${siteUrl}/about`,
   subjectOf: CV_SCHEMA_REF,
   image: buildPersonImages(),
+  birthDate: '2007-08-17',
   gender: 'https://schema.org/Male',
   jobTitle: ['Computer Engineering Student', 'AI/ML Enthusiast', 'Motion Graphics Designer', 'Video Editor'],
   nationality: {
