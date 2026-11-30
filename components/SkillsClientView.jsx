@@ -158,7 +158,7 @@ export default function SkillsClientView({ initialSkills = [], initialProjects =
                   </h1>
 
                   <p className="max-w-2xl text-base sm:text-lg text-[#1E293B] dark:text-[#A7B0BE] leading-relaxed">
-                    A multidisciplinary toolkit spanning software development, digital media, and computer engineering.
+                    A multidisciplinary toolkit spanning computer engineering, AI/ML, embedded systems, and motion design.
                   </p>
 
                   <p className="skill-sheet-summary">
