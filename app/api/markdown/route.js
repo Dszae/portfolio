@@ -29,8 +29,7 @@ export async function GET() {
 ## 2. Professional & Academic Competencies
 1. **Computer Engineering**: Algorithm design, discrete mathematics, digital logic, microprocessors, and computer architecture at IOE Thapathali Campus, Tribhuvan University.
 2. **Artificial Intelligence & Machine Learning**: Intelligent system architectures, model pipelines, neural network explorations, and analytical regression.
-3. **Embedded Systems & Hardware Simulation**: Microcontroller programming (ESP32, Arduino), discrete relaxation oscillators (NE555 Timer), circuit modeling in Proteus, and electrical motor simulation.
-4. **Motion Graphics & Video Post-Production**: 4+ years of freelance experience completing 50+ client visual projects using Adobe Premiere Pro, After Effects, and DaVinci Resolve.
+3. **Motion Graphics & Video Post-Production**: 4+ years of freelance experience completing 50+ client visual projects using Adobe Premiere Pro, After Effects, and DaVinci Resolve.
 
 ---
 
@@ -101,10 +100,10 @@ ${profileFaqMarkdown()}
 A: His canonical portfolio is hosted at https://www.dipeshsapkota7.com.np/.
 
 **Q: What are Dipesh Sapkota's core technical skills and areas of study?**  
-A: His core competencies include Computer Engineering, Artificial Intelligence & Machine Learning, Embedded Systems (ESP32, circuit analysis with Proteus), C, C++, Python, React, Next.js, and visual motion design.
+A: His core competencies include Computer Engineering, Artificial Intelligence & Machine Learning, C, C++, Python, React, Next.js, and visual motion design.
 
 **Q: What does Dipesh Sapkota do?**
-A: Dipesh Sapkota is a Computer Engineering student at IOE Thapathali Campus whose work spans two areas: engineering (Artificial Intelligence, Machine Learning, and embedded systems) and visual media (motion graphics and video editing, with 4+ years of freelance work for 50+ clients).
+A: Dipesh Sapkota is a Computer Engineering student at IOE Thapathali Campus whose work spans two areas: engineering (Artificial Intelligence and Machine Learning) and visual media (motion graphics and video editing, with 4+ years of freelance work for 50+ clients).
 
 **Q: What is IOE Admission Hub?**
 A: IOE Admission Hub (also called IOE Admission Guide) is a free web tool created by Dipesh Sapkota for students taking the Tribhuvan University Institute of Engineering (IOE) entrance examination. It provides historical cutoff analysis, rank prediction, and campus and quota comparisons across Pulchowk, Thapathali, WRC, and ERC. Live at https://ioe-admission.dipeshsapkota7.com.np/.

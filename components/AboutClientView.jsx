@@ -91,7 +91,7 @@ export default function AboutClientView({ siteSettings = {}, jsonLd = null, faqJ
                       </div>
                       <div>
                         <dt className="text-[#334155] dark:text-[#94A3B8] font-semibold">Focus</dt>
-                        <dd className="mt-1 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">AI/ML, Embedded Systems</dd>
+                        <dd className="mt-1 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">AI/ML, Motion Design</dd>
                       </div>
                       <div>
                         <dt className="text-[#334155] dark:text-[#94A3B8] font-semibold">Creative</dt>

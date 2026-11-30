@@ -11,7 +11,7 @@ export async function generateMetadata() {
 
   return await generatePageMetadata({
     title: 'About',
-    description: profile.bio || `Official biography and academic profile of Dipesh Sapkota, Computer Engineering student at IOE Thapathali Campus in Kathmandu, Nepal. Exploring Artificial Intelligence, Machine Learning, embedded circuits, and motion design.`,
+    description: profile.bio || `Official biography and academic profile of Dipesh Sapkota, Computer Engineering student at IOE Thapathali Campus in Kathmandu, Nepal. Exploring Artificial Intelligence, Machine Learning, and motion design.`,
     path: '/about',
     type: 'profile',
     image: '/dipeshsapkota_2.png',

@@ -14,12 +14,11 @@
 ## Allowed and Approved Titles & Descriptions
 - **Primary Title**: `Dipesh Sapkota | Computer Engineering Student & AI/ML Enthusiast`
 - **Primary Tagline**: `Computer Engineering Student · AI/ML Enthusiast · Motion Designer`
-- **Short Bio**: Computer Engineering student at IOE Thapathali Campus in Kathmandu, Nepal, exploring Artificial Intelligence, Machine Learning, embedded systems, and visual motion design.
+- **Short Bio**: Computer Engineering student at IOE Thapathali Campus in Kathmandu, Nepal, exploring Artificial Intelligence, Machine Learning, and visual motion design.
 - **Core Competencies**:
   1. Computer Engineering (IOE Thapathali Campus, Tribhuvan University, B.E. Computer Engineering)
   2. Artificial Intelligence & Machine Learning (intelligent systems, algorithms, models)
-  3. Embedded Systems & Hardware Simulation (circuit analysis, microcontrollers, Proteus)
-  4. Motion Graphics & Video Editing (4+ years experience, 50+ clients globally)
+  3. Motion Graphics & Video Editing (4+ years experience, 50+ clients globally)
 
 ## Formatting Constraints
 - **Zero Emojis**: Never use emojis anywhere in UI text, notifications, meta content, commit messages, or assistant responses.
