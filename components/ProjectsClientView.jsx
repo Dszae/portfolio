@@ -86,7 +86,6 @@ export default function ProjectsClientView({ initialProjects = [], jsonLd = null
     const detailUrl = (slug === 'sports-reels' || slug === 'social-media')
       ? ''
       : (p.detailUrl || (slug && !slug.startsWith('http') ? (slug.startsWith('/') ? slug : `/projects/${slug}`) : ''));
-    const isFeatured = p.featured === true || p.label === 'Featured Project' || p.label === 'Featured Work' || ['sportivo', 'git-visualizer', 'ioe-admission-guide', 'ioe-admission', 'sports-reels', 'social-media'].includes(slug);
     const category = p.category || 'dev';
     const categoryLabel = p.categoryLabel || p.category_label || (category === 'dev' ? 'Development' : category === 'media' ? 'Creative Media' : 'Experiments');
 
@@ -98,14 +97,17 @@ export default function ProjectsClientView({ initialProjects = [], jsonLd = null
       liveUrl,
       githubUrl,
       detailUrl,
-      isFeatured,
       category,
       categoryLabel
     };
   });
 
-  const featuredProjects = normalizedProjects.filter(p => p.isFeatured);
-  const noteworthyProjects = normalizedProjects.filter(p => !p.isFeatured);
+  // IOE and Git Visualizer lead, Sportivo closes the list, everything else keeps its stored order between them.
+  const rank = (slug) => slug.startsWith('ioe-admission') ? 0 : slug === 'git-visualizer' ? 1 : slug === 'sportivo' ? 3 : 2;
+  const featuredProjects = normalizedProjects
+    .map((p, i) => ({ p, i }))
+    .sort((a, b) => rank(a.p.slug) - rank(b.p.slug) || a.i - b.i)
+    .map(({ p }) => p);
 
   return (
     <SiteLayout>
@@ -136,7 +138,7 @@ export default function ProjectsClientView({ initialProjects = [], jsonLd = null
                 </div>
               </header>
 
-              {featuredProjects.length === 0 && noteworthyProjects.length === 0 && (
+              {featuredProjects.length === 0 && (
                 <div className="text-center py-16 border border-dashed border-slate-300 dark:border-[#222933] rounded-2xl p-8 my-8">
                   <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
                     No projects found.
@@ -282,81 +284,6 @@ export default function ProjectsClientView({ initialProjects = [], jsonLd = null
                 </div>
               )}
 
-              {noteworthyProjects.length > 0 && (
-                <div className="pt-12 border-t border-slate-200 dark:border-[#222933]">
-                  <div className="text-center mb-10">
-                    <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#0F172A] dark:text-[#F9FAFB]">
-                      More Projects on GitHub
-                    </h2>
-                    <p className="mt-2 section-eyebrow">
-                      Open-source tools, browser extensions and After Effects plugins
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-                    {noteworthyProjects.map((project) => (
-                      <article
-                        key={project.id || project.slug}
-                        className="group flex flex-col justify-between p-6 rounded-2xl bg-white dark:bg-[#0F1216] border border-slate-200 dark:border-[#222933] shadow-sm hover:-translate-y-0.5 transition duration-200"
-                      >
-                        <div>
-                          <div className="flex items-center justify-between mb-4">
-                            <span className="text-[#065F46] dark:text-[#34D399]" aria-hidden="true">
-                              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>
-                            </span>
-                          </div>
-
-                          <h3 className="text-lg font-semibold tracking-tight text-[#0F172A] dark:text-[#F9FAFB] group-hover:text-[#065F46] dark:group-hover:text-[#34D399] transition-colors mb-2">
-                            {project.detailUrl ? (
-                              <Link href={project.detailUrl} className="text-left">
-                                {project.title}
-                              </Link>
-                            ) : (
-                              <span>{project.title}</span>
-                            )}
-                          </h3>
-
-                          <p className="card-description mb-4">
-                            {project.description}
-                          </p>
-                        </div>
-
-                        <div>
-                          <ul className="flex flex-wrap gap-x-3 gap-y-1 tech-tag pt-3 border-t border-slate-100 dark:border-[#222933] mb-3">
-                            {project.tech.map((t) => (
-                              <li key={t}>{t}</li>
-                            ))}
-                          </ul>
-
-                          {project.detailUrl ? (
-                            <Link
-                              href={project.detailUrl}
-                              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#065F46] dark:text-[#34D399] hover:underline group"
-                            >
-                              <span>Technical Breakdown</span>
-                              <svg className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" focusable="false">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                              </svg>
-                            </Link>
-                          ) : project.liveUrl ? (
-                            <a
-                              href={project.liveUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#065F46] dark:text-[#34D399] hover:underline group"
-                            >
-                              <span>View Project</span>
-                              <svg className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" focusable="false">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                              </svg>
-                            </a>
-                          ) : null}
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                </div>
-              )}
 
               <PagePagination 
                 prev={{ label: 'Technical Skills', path: '/skills' }} 
