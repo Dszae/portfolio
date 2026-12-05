@@ -12,7 +12,7 @@ import ProfileFaq from './ProfileFaq';
 export default function AboutClientView({ siteSettings = {}, jsonLd = null, faqJsonLd = null, pageTitle = "About", breadcrumbItems = null }) {
   const profile = siteSettings.profile || {};
   const headline = profile.headline || "Bridging Analytical Logic and Visual Execution";
-  const bio = profile.bio || "I am a Computer Engineering undergraduate student at the Institute of Engineering (IOE), Thapathali Campus in Kathmandu, Nepal. My work spans Artificial Intelligence, Machine Learning algorithms, intelligent systems, and hardware simulations.";
+  const bio = profile.bio || "I am a Computer Engineering undergraduate student at the Institute of Engineering (IOE), Thapathali Campus in Kathmandu, Nepal. My work spans Artificial Intelligence, Machine Learning algorithms, and intelligent systems.";
   const secondaryBio = profile.secondary_bio || "Alongside engineering studies, I have accumulated over 4+ years of professional freelance experience as a video editor and motion graphics designer, collaborating with 50+ clients internationally to deliver high-impact visual media.";
   const yearsExp = profile.years_experience || "4+";
   const clientsCount = profile.clients_count || "50+";
@@ -235,28 +235,10 @@ export default function AboutClientView({ siteSettings = {}, jsonLd = null, faqJ
                       </div>
                     </div>
 
-                    {/* Row 3: Hardware Simulation */}
+                    {/* Row 3: Motion Design */}
                     <div className="py-8 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-baseline">
                       <div className="md:col-span-4 font-mono text-xs text-[#334155] dark:text-[#94A3B8] font-semibold">
-                        03 / Hardware & Simulation
-                      </div>
-                      <div className="md:col-span-8">
-                        <h3 className="text-xl font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-                          Circuits, Breadboards & Simulation
-                        </h3>
-                        <p className="mt-1 text-sm font-semibold text-[#1E293B] dark:text-[#CBD5E1]">
-                          NE555 Timer Networks, Proteus Prototyping, and MATLAB DC Motor Control
-                        </p>
-                        <p className="mt-3 text-sm sm:text-base text-[#1E293B] dark:text-[#E2E8F0] leading-relaxed">
-                          Designing relaxation oscillators, analog-to-digital clock transitions, and simulating closed-loop electromechanical DC motor control with step response characterization.
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Row 4: Motion Design */}
-                    <div className="py-8 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-baseline">
-                      <div className="md:col-span-4 font-mono text-xs text-[#334155] dark:text-[#94A3B8] font-semibold">
-                        04 / Creative Direction
+                        03 / Creative Direction
                       </div>
                       <div className="md:col-span-8">
                         <h3 className="text-xl font-semibold text-[#0F172A] dark:text-[#F8FAFC]">

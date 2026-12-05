@@ -37,11 +37,8 @@ export async function generateStaticParams() {
   const projects = await getProjects();
   
   const hardcodedFolders = new Set([
-    '555-flasher',
-    'analyzer-diag',
     'git-visualizer',
     'ioe-admission-guide',
-    'motor-modeling',
     'sportivo',
     'sports-reels',
   ]);
