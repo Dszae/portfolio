@@ -10,7 +10,7 @@ export const revalidate = 60;
 export async function generateMetadata() {
   return await generatePageMetadata({
     title: 'Projects',
-    description: 'Featured web applications, interactive software tools, hardware simulations, and engineering projects created by Dipesh Sapkota, including Sportivo, IOE Admission Guide, and Git Visualizer.',
+    description: 'Featured web applications, interactive software tools, and engineering projects created by Dipesh Sapkota, including Sportivo, IOE Admission Guide, and Git Visualizer.',
     path: '/projects',
   });
 }
@@ -21,7 +21,7 @@ const projectsPageJsonLd = {
   '@id': `${siteUrl}/projects#projectspage`,
   url: `${siteUrl}/projects`,
   name: 'Projects | Dipesh Sapkota',
-  description: 'Featured web applications, interactive software tools, hardware simulations, and engineering projects created by Dipesh Sapkota, including Sportivo, IOE Admission Guide, and Git Visualizer.',
+  description: 'Featured web applications, interactive software tools, and engineering projects created by Dipesh Sapkota, including Sportivo, IOE Admission Guide, and Git Visualizer.',
   creator: { '@id': personId },
   isPartOf: {
     '@type': 'WebSite',

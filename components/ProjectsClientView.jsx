@@ -130,7 +130,7 @@ export default function ProjectsClientView({ initialProjects = [], jsonLd = null
                       Projects
                     </h1>
                     <p className="mt-2 text-sm sm:text-base text-[#475569] dark:text-[#A7B0BE] max-w-xl leading-relaxed">
-                      A selection of web systems, interactive tools, hardware simulations, and creative media I&apos;ve engineered.
+                      A selection of web systems, interactive tools, and creative media I&apos;ve engineered.
                     </p>
                   </div>
                 </div>
@@ -286,10 +286,10 @@ export default function ProjectsClientView({ initialProjects = [], jsonLd = null
                 <div className="pt-12 border-t border-slate-200 dark:border-[#222933]">
                   <div className="text-center mb-10">
                     <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#0F172A] dark:text-[#F9FAFB]">
-                      Other Noteworthy Engineering Projects
+                      More Projects on GitHub
                     </h2>
                     <p className="mt-2 section-eyebrow">
-                      Hardware prototypes, machinery analysis, and laboratory instrumentation
+                      Open-source tools, browser extensions and After Effects plugins
                     </p>
                   </div>
 
@@ -302,13 +302,7 @@ export default function ProjectsClientView({ initialProjects = [], jsonLd = null
                         <div>
                           <div className="flex items-center justify-between mb-4">
                             <span className="text-[#065F46] dark:text-[#34D399]" aria-hidden="true">
-                              {project.slug === '555-flasher' ? (
-                                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" /></svg>
-                              ) : project.slug === 'motor-modeling' ? (
-                                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
-                              ) : (
-                                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>
-                              )}
+                              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>
                             </span>
                           </div>
 

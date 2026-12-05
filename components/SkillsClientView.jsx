@@ -22,10 +22,6 @@ const SKILL_DESCRIPTIONS = {
   'DaVinci Resolve': 'Color science & grading',
   'Photoshop & Illustrator': 'Editorial layout & visual hierarchy',
   'Graphic Design': 'Editorial layout & visual hierarchy',
-  'Circuit Analysis': 'AC/DC network theorems & phasors',
-  'Proteus Simulation': 'Schematic capture & simulation models',
-  'Proteus Suite': 'Schematic capture & simulation models',
-  'Breadboarding': '555 timer wiring & signal validation',
   'Machine Learning': 'Supervised learning & algorithms',
   'Git & Version Control': 'DAGs & workflows'
 };
@@ -54,14 +50,6 @@ const SKILL_GROUPS = [
     note: 'Crafting visual stories through editing, motion, and design.',
     link: { href: '/gallery', label: 'Open visual archive' },
     match: (category) => /media|creative|design|video|motion/.test(category),
-  },
-  {
-    id: 'hardware',
-    path: 'skills/hardware',
-    title: 'Hardware and engineering',
-    note: 'Circuits, systems, and practical electronics, grounded in the IOE Thapathali Campus curriculum and laboratory prototyping.',
-    link: { href: '/projects', label: 'Explore 555 flasher and machinery builds' },
-    match: (category) => /hardware|circuit|engineering|embedded/.test(category),
   },
 ];
 

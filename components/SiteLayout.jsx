@@ -718,9 +718,6 @@ export default function SiteLayout({ children, selectedImage, setSelectedImage }
                   { href: "/projects/git-visualizer", label: "Git Visualizer (DAG Internals)" },
                   { href: "/projects/ioe-admission-guide", label: "IOE Admission Guide Portal" },
                   { href: "https://instagram.com/dsz.ae", label: "Sports Reels (Instagram)", external: true },
-                  { href: "/projects/555-flasher", label: "NE555 Timer Circuit Prototype" },
-                  { href: "/projects/motor-modeling", label: "Electrical Machinery Modeling" },
-                  { href: "/projects/analyzer-diag", label: "Clinical Analyzer Diagnostics" },
                 ].map((item) => (
                   <li key={item.href}>
                     {item.external ? (

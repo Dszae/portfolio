@@ -1,6 +1,6 @@
 export const metadata = {
   title: 'Skills',
-  description: 'Technical competencies of Dipesh Sapkota across programming (C/C++, Python, React, PHP), creative media (video editing, motion graphics, graphic design), and engineering (circuit analysis, Proteus).',
+  description: 'Technical competencies of Dipesh Sapkota across programming (C/C++, Python, React, PHP), creative media (video editing, motion graphics, graphic design), and AI/ML.',
   alternates: { canonical: '/skills' },
   openGraph: {
     title: 'Skills | Dipesh Sapkota',

@@ -286,7 +286,7 @@ export const homePageSchema = {
           '@type': 'SiteNavigationElement',
           position: 3,
           name: 'Projects',
-          description: 'Software applications, hardware simulations, and AI/ML projects created by Dipesh Sapkota.',
+          description: 'Software applications and AI/ML projects created by Dipesh Sapkota.',
           url: `${siteUrl}/projects`,
         },
         {

@@ -18,7 +18,7 @@ const content = `# Dipesh Sapkota | Portfolio & Web Applications
 ## Canonical Pages & Dedicated Sitelinks
 - [Homepage](https://www.dipeshsapkota7.com.np/): System overview, primary hero section, downloadable curriculum vitae, and direct collaboration channels.
 - [About Me](https://www.dipeshsapkota7.com.np/about): Detailed personal biography, academic journey at IOE Thapathali, 4+ years of freelance experience, 50+ clients, and creative design philosophy.
-- [Technical Proficiency & Skills](https://www.dipeshsapkota7.com.np/skills): Core skills in C/C++, Python, React.js, PHP, video editing (Premiere Pro, DaVinci Resolve), motion graphics (After Effects), and engineering hardware (Proteus, circuit analysis).
+- [Technical Proficiency & Skills](https://www.dipeshsapkota7.com.np/skills): Core skills in C/C++, Python, React.js, PHP, video editing (Premiere Pro, DaVinci Resolve), and motion graphics (After Effects).
 - [Resume & Journey](https://www.dipeshsapkota7.com.np/resume): Comprehensive work experience at Clamphook Academy and university programs, academic milestones (IOE Thapathali, Janak Model Secondary, Mahendra Adarsha), and the CV, viewable in the browser or downloadable as PDF (https://www.dipeshsapkota7.com.np/dipesh-sapkota-cv.pdf).
 - [Projects Archive](https://www.dipeshsapkota7.com.np/projects): Interactive live software and engineering projects, including Sportivo, IOE Admission Guide, and Git Visualizer.
 - [Visual Archive & Gallery](https://www.dipeshsapkota7.com.np/gallery): High-resolution photo archive documenting campus life, Yathartha National Tech Exhibition, creative media sessions, and engineering field visits.

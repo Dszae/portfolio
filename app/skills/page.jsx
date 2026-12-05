@@ -12,7 +12,7 @@ export async function generateMetadata() {
 
   return await generatePageMetadata({
     title: 'Skills',
-    description: `Technical competencies of ${name} across Computer Engineering, AI/ML exploration, hardware simulation (Proteus), programming (Python, C/C++, React, PHP), and motion graphics.`,
+    description: `Technical competencies of ${name} across Computer Engineering, AI/ML exploration, programming (Python, C/C++, React, PHP), and motion graphics.`,
     path: '/skills',
     keywords: [
       'Computer Engineering Skills',
@@ -20,7 +20,6 @@ export async function generateMetadata() {
       'Python Programming',
       'C C++',
       'React Next.js',
-      'Proteus Circuit Simulation',
       'Video Editing Motion Graphics',
       'After Effects Premiere Pro',
       'DaVinci Resolve',
@@ -34,7 +33,7 @@ const skillsPageJsonLd = {
   '@id': `${siteUrl}/skills#skillspage`,
   url: `${siteUrl}/skills`,
   name: 'Skills | Dipesh Sapkota',
-  description: 'Technical competencies of Dipesh Sapkota across programming (C/C++, Python, React, PHP), creative media (video editing, motion graphics, graphic design), and engineering (circuit analysis, Proteus).',
+  description: 'Technical competencies of Dipesh Sapkota across programming (C/C++, Python, React, PHP), creative media (video editing, motion graphics, graphic design), and AI/ML.',
   about: { '@id': personId },
   isPartOf: {
     '@type': 'WebSite',

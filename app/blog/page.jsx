@@ -25,7 +25,7 @@ const articlesPageJsonLd = {
   mainEntity: {
     '@type': 'ItemList',
     name: 'Published Articles on DEV Community by Dipesh Sapkota',
-    numberOfItems: 6,
+    numberOfItems: 5,
     itemListElement: [
       {
         '@type': 'ListItem',
@@ -37,34 +37,27 @@ const articlesPageJsonLd = {
       {
         '@type': 'ListItem',
         position: 2,
-        name: 'Building an ESP32-Based IoT Emergency Response System for the Elderly',
-        url: 'https://dev.to/dszae/building-an-iot-emergency-response-system-with-esp32-2kgo',
-        author: { '@type': 'Person', '@id': personId, name: 'Dipesh Sapkota', identifier: 'https://orcid.org/0009-0001-7595-5114' },
-      },
-      {
-        '@type': 'ListItem',
-        position: 3,
         name: 'Building Git Visualizer: Making Git Easier to Understand Through Interactive Visuals',
         url: 'https://dev.to/dszae/building-an-interactive-git-visualizer-to-master-version-control-4noa',
         author: { '@type': 'Person', '@id': personId, name: 'Dipesh Sapkota', identifier: 'https://orcid.org/0009-0001-7595-5114' },
       },
       {
         '@type': 'ListItem',
-        position: 4,
+        position: 3,
         name: 'Building Sportivo: A Live Sports Web App with React',
         url: 'https://dev.to/dszae/building-sportivo-how-i-engineered-a-live-sports-streaming-web-app-4kh6',
         author: { '@type': 'Person', '@id': personId, name: 'Dipesh Sapkota', identifier: 'https://orcid.org/0009-0001-7595-5114' },
       },
       {
         '@type': 'ListItem',
-        position: 5,
+        position: 4,
         name: 'Understanding APIs by Building a Real Web Application: Lessons from Sportivo',
         url: 'https://dev.to/dszae/understanding-apis-by-building-a-real-web-application-lessons-from-sportivo-2a7g',
         author: { '@type': 'Person', '@id': personId, name: 'Dipesh Sapkota', identifier: 'https://orcid.org/0009-0001-7595-5114' },
       },
       {
         '@type': 'ListItem',
-        position: 6,
+        position: 5,
         name: 'Building BeatMarker: Automating After Effects Beat Detection with JavaScript',
         url: 'https://dev.to/dszae/building-beatmarker-automating-after-effects-beat-detection-with-javascript-344h',
         author: { '@type': 'Person', '@id': personId, name: 'Dipesh Sapkota', identifier: 'https://orcid.org/0009-0001-7595-5114' },

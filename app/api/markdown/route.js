@@ -66,10 +66,9 @@ export async function GET() {
 Published under author profile https://dev.to/dszae with 7+ peer-accessible technical guides:
 1. *IOE Admission Hub: Building a Rank Predictor and Campus Explorer for Nepal*
 2. *Building an Interactive Git Visualizer to Master Version Control*
-3. *Building an ESP32-Based IoT Emergency Response System for the Elderly*
-4. *Building Sportivo: How I Engineered a Live Sports Streaming Web App*
-5. *Understanding APIs by Building a Real Web Application: Lessons from Sportivo*
-6. *Building BeatMarker: Automating After Effects Beat Detection with JavaScript*
+3. *Building Sportivo: How I Engineered a Live Sports Streaming Web App*
+4. *Understanding APIs by Building a Real Web Application: Lessons from Sportivo*
+5. *Building BeatMarker: Automating After Effects Beat Detection with JavaScript*
 
 ---
 

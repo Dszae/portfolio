@@ -3,7 +3,7 @@ export const metadata = {
     default: 'Projects',
     template: '%s | Dipesh Sapkota',
   },
-  description: 'Featured software systems and engineering projects by Dipesh Sapkota, including Sportivo (live sports match center), IOE Admission Guide, Git Visualizer, and hardware prototypes.',
+  description: 'Featured software systems and engineering projects by Dipesh Sapkota, including Sportivo (live sports match center), IOE Admission Guide, and Git Visualizer.',
   alternates: { canonical: '/projects' },
   openGraph: {
     title: 'Projects | Dipesh Sapkota',
