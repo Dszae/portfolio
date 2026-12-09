@@ -718,6 +718,7 @@ export default function SiteLayout({ children, selectedImage, setSelectedImage }
                   { href: "/projects/git-visualizer", label: "Git Visualizer (DAG Internals)" },
                   { href: "/projects/ioe-admission-guide", label: "IOE Admission Guide Portal" },
                   { href: "https://instagram.com/dsz.ae", label: "Sports Reels (Instagram)", external: true },
+                  { href: "https://dszae.is-a.dev/", label: "All Tools and Repos (dszae.is-a.dev)", external: true },
                 ].map((item) => (
                   <li key={item.href}>
                     {item.external ? (
