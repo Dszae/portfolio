@@ -6,6 +6,7 @@ import { flushSync } from 'react-dom';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import AiAssistant from './AiAssistant/AiAssistant';
+import RevealOnScroll from './RevealOnScroll';
 
 function getScrollPosition() {
   if (typeof window === 'undefined') return 0;
@@ -661,6 +662,7 @@ export default function SiteLayout({ children, selectedImage, setSelectedImage }
         <div className="w-full flex flex-col items-center">
           {typeof children === 'function' ? children({ theme, isDark }) : children}
         </div>
+        <RevealOnScroll />
       </main>
 
       <footer className={`theme-footer pt-16 pb-12 text-xs sm:text-sm border-t w-full transition-opacity duration-300 ease-in-out ${isMenuOpen ? 'opacity-10 pointer-events-none select-none' : 'opacity-100'}`} role="contentinfo">
