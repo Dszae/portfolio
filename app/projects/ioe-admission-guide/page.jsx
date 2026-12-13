@@ -136,7 +136,7 @@ export default function IoeAdmissionProjectPage() {
             IOE Admission Guide is a counseling web portal for Tribhuvan University Institute of Engineering (IOE) applicants. It evaluates five consecutive years of cutoff rankings to predict campus feasibility, model quota seats, and prioritize college choices automatically.
           </p>
 
-<div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-[#222933] bg-white dark:bg-[#0F1216] shadow-sm mb-8 font-mono text-xs">
+<div className="glass-card grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-[#222933] bg-white dark:bg-[#0F1216] shadow-sm mb-8 font-mono text-xs">
             <div>
               <span className="text-[#64748B] dark:text-[#94A3B8] block mb-1">Author</span>
               <strong className="text-[#0F172A] dark:text-[#F9FAFB]">Me (IOE)</strong>
@@ -219,7 +219,7 @@ export default function IoeAdmissionProjectPage() {
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            <div className="p-6 rounded-2xl border border-slate-200 dark:border-[#222933] bg-white dark:bg-[#0F1216] shadow-sm">
+            <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-[#222933] bg-white dark:bg-[#0F1216] shadow-sm">
               <span className="text-3xl font-extrabold text-[#065F46] dark:text-[#34D399] font-mono block mb-1">
                 5 Years
               </span>
@@ -231,7 +231,7 @@ export default function IoeAdmissionProjectPage() {
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl border border-slate-200 dark:border-[#222933] bg-white dark:bg-[#0F1216] shadow-sm">
+            <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-[#222933] bg-white dark:bg-[#0F1216] shadow-sm">
               <span className="text-3xl font-extrabold text-[#065F46] dark:text-[#34D399] font-mono block mb-1">
                 4 Campuses
               </span>
@@ -243,7 +243,7 @@ export default function IoeAdmissionProjectPage() {
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl border border-slate-200 dark:border-[#222933] bg-white dark:bg-[#0F1216] shadow-sm">
+            <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-[#222933] bg-white dark:bg-[#0F1216] shadow-sm">
               <span className="text-3xl font-extrabold text-[#065F46] dark:text-[#34D399] font-mono block mb-1">
                 Zero Setup
               </span>
@@ -268,7 +268,7 @@ export default function IoeAdmissionProjectPage() {
           </div>
 
           <div className="space-y-6">
-            <div className="p-6 rounded-2xl border border-slate-200 dark:border-[#222933] bg-white dark:bg-[#0F1216]">
+            <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-[#222933] bg-white dark:bg-[#0F1216]">
               <h3 className="text-lg font-bold text-[#0F172A] dark:text-[#F9FAFB] mb-2 flex items-center gap-2">
                 <span className="font-mono text-[#065F46] dark:text-[#34D399] text-sm">01.</span>
                 Rank Percentile Feasibility Estimator
@@ -292,7 +292,7 @@ export default function IoeAdmissionProjectPage() {
               </ul>
             </div>
 
-            <div className="p-6 rounded-2xl border border-slate-200 dark:border-[#222933] bg-white dark:bg-[#0F1216]">
+            <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-[#222933] bg-white dark:bg-[#0F1216]">
               <h3 className="text-lg font-bold text-[#0F172A] dark:text-[#F9FAFB] mb-2 flex items-center gap-2">
                 <span className="font-mono text-[#065F46] dark:text-[#34D399] text-sm">02.</span>
                 Automated Priority Form Builder &amp; Checklist
