@@ -1,18 +1,28 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
-import { isAuthenticated } from '@/lib/adminAuth';
+import { fingerprint, requireAdmin } from '@/lib/adminAuth';
+import { clientAddress } from '@/lib/adminRequest';
+import { takeDistributedAttempt } from '@/lib/loginRateLimit';
 import { getVisitorAnalytics } from '@/lib/dataService';
 
 export const dynamic = 'force-dynamic';
 
+const AnalyticsEventSchema = z.object({
+  type: z.enum(['page_view', 'demo_click', 'github_click', 'resume_download']).default('page_view'),
+  path: z.string().trim().min(1).max(200).default('/'),
+  referrer: z.string().trim().max(500).default(''),
+  screenWidth: z.coerce.number().int().min(0).max(10000).default(0),
+  visitorId: z.string().trim().max(64).default(''),
+});
+
 export async function GET(request) {
-  const isAuth = await isAuthenticated();
-  if (!isAuth) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
 
   const { searchParams } = new URL(request.url);
-  const period = searchParams.get('period') || '30d';
+  const rawPeriod = searchParams.get('period') || '30d';
+  const period = ['7d', '30d', '90d', 'all'].includes(rawPeriod) ? rawPeriod : '30d';
 
   try {
     const data = await getVisitorAnalytics(period);
@@ -25,14 +35,22 @@ export async function GET(request) {
 
 export async function POST(request) {
   try {
-    const body = await request.json().catch(() => ({}));
-    const { 
-      type = 'page_view', 
-      path = '/', 
-      referrer = '', 
-      screenWidth = 0,
-      visitorId = ''
-    } = body;
+    const clientKey = await fingerprint(clientAddress(request));
+    const gate = await takeDistributedAttempt('analytics', clientKey, 60, 5 * 60 * 1000);
+    if (!gate.allowed) {
+      return NextResponse.json(
+        { error: 'Too many analytics events' },
+        { status: 429, headers: { 'Retry-After': String(gate.retryAfterSeconds) } }
+      );
+    }
+
+    const rawBody = await request.json().catch(() => null);
+    const parsed = AnalyticsEventSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'Invalid analytics payload' }, { status: 400 });
+    }
+
+    const { type, path, referrer, screenWidth, visitorId } = parsed.data;
 
     if (!path || path.startsWith('/admin') || path.startsWith('/api') || path.includes('.')) {
       return NextResponse.json({ success: true, ignored: true });
@@ -73,28 +91,21 @@ export async function POST(request) {
       }
     }
 
-    const country = request.headers.get('cf-ipcountry') || 
-                    request.headers.get('x-vercel-ip-country') || 
-                    'Nepal';
-
-    const clientIp = request.headers.get('cf-connecting-ip') || 
-                     request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 
-                     request.headers.get('x-real-ip') || 
-                     null;
+    const country = request.headers.get('cf-ipcountry') || request.headers.get('x-vercel-ip-country') || 'Nepal';
 
     await supabaseAdmin.from('activity_logs').insert({
       action: type,
       entity: 'visitor_event',
-      ip_address: clientIp,
+      ip_address: clientKey,
       details: JSON.stringify({
         path,
         referrer: source,
         device: deviceType,
         browser,
         visitorId: visitorId || '',
-        country
+        country,
       }),
-      created_at: new Date().toISOString()
+      created_at: new Date().toISOString(),
     });
 
     return NextResponse.json({ success: true });
@@ -103,4 +114,3 @@ export async function POST(request) {
     return NextResponse.json({ success: true });
   }
 }
-

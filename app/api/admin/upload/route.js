@@ -1,14 +1,57 @@
 import { NextResponse } from 'next/server';
-import { isAuthenticated } from '@/lib/adminAuth';
+import { requireAdmin } from '@/lib/adminAuth';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 
-export async function POST(req) {
-  try {
-    const auth = await isAuthenticated();
-    if (!auth) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
 
+function detectSafeFileType(buf) {
+  if (!buf || buf.length < 12) return null;
+
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (
+    buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47 &&
+    buf[4] === 0x0d && buf[5] === 0x0a && buf[6] === 0x1a && buf[7] === 0x0a
+  ) {
+    return { contentType: 'image/png', ext: 'png' };
+  }
+
+  // JPEG: FF D8 FF
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+    return { contentType: 'image/jpeg', ext: 'jpg' };
+  }
+
+  // GIF: GIF87a / GIF89a
+  const gifSig = buf.subarray(0, 6).toString('ascii');
+  if (gifSig === 'GIF87a' || gifSig === 'GIF89a') {
+    return { contentType: 'image/gif', ext: 'gif' };
+  }
+
+  // WebP: RIFF....WEBP
+  if (buf.subarray(0, 4).toString('ascii') === 'RIFF' && buf.subarray(8, 12).toString('ascii') === 'WEBP') {
+    return { contentType: 'image/webp', ext: 'webp' };
+  }
+
+  // AVIF: ....ftypavif / ftypavis
+  if (buf.subarray(4, 8).toString('ascii') === 'ftyp') {
+    const brand = buf.subarray(8, 12).toString('ascii');
+    if (brand === 'avif' || brand === 'avis') {
+      return { contentType: 'image/avif', ext: 'avif' };
+    }
+  }
+
+  // PDF: %PDF-
+  if (buf.subarray(0, 5).toString('ascii') === '%PDF-') {
+    return { contentType: 'application/pdf', ext: 'pdf' };
+  }
+
+  return null;
+}
+
+export async function POST(req) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+
+  try {
     const formData = await req.formData();
     const file = formData.get('file');
 
@@ -16,12 +59,25 @@ export async function POST(req) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 });
     }
 
-    const bytes = await file.arrayBuffer();
-    const originalBuffer = Buffer.from(bytes);
+    if (typeof file.size === 'number' && (file.size <= 0 || file.size > MAX_UPLOAD_BYTES)) {
+      return NextResponse.json({ error: 'File size must be between 1 byte and 5 MB' }, { status: 400 });
+    }
 
-    const rawName = (file.name || 'file').toLowerCase().replace(/[^a-z0-9.]/g, '-');
-    const contentType = file.type || 'application/octet-stream';
-    const filename = `${Date.now()}-${rawName}`;
+    const bytes = await file.arrayBuffer();
+    const buffer = Buffer.from(bytes);
+    if (buffer.length === 0 || buffer.length > MAX_UPLOAD_BYTES) {
+      return NextResponse.json({ error: 'File size must be between 1 byte and 5 MB' }, { status: 400 });
+    }
+
+    const detected = detectSafeFileType(buffer);
+    if (!detected) {
+      return NextResponse.json(
+        { error: 'Unsupported or invalid file content. Allowed: PNG, JPEG, WebP, GIF, AVIF, PDF' },
+        { status: 400 }
+      );
+    }
+
+    const filename = `${Date.now()}-${crypto.randomUUID()}.${detected.ext}`;
 
     try {
       const { data: bucketData } = await supabaseAdmin.storage.getBucket('portfolio-media');
@@ -31,15 +87,16 @@ export async function POST(req) {
     } catch {
     }
 
-    const { data, error } = await supabaseAdmin.storage
+    const { error } = await supabaseAdmin.storage
       .from('portfolio-media')
-      .upload(filename, originalBuffer, {
-        contentType,
-        upsert: true,
+      .upload(filename, buffer, {
+        contentType: detected.contentType,
+        upsert: false,
       });
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      console.error('Upload storage error:', error.message);
+      return NextResponse.json({ error: 'Upload failed' }, { status: 500 });
     }
 
     const { data: publicUrlData } = supabaseAdmin.storage
@@ -51,11 +108,11 @@ export async function POST(req) {
       url: publicUrlData.publicUrl,
       filename,
       isOptimized: false,
-      originalSize: originalBuffer.length,
-      optimizedSize: originalBuffer.length,
+      originalSize: buffer.length,
+      optimizedSize: buffer.length,
     });
   } catch (err) {
-    return NextResponse.json({ error: err.message || 'Upload failed' }, { status: 500 });
+    console.error('Upload error:', err?.message || err);
+    return NextResponse.json({ error: 'Upload failed' }, { status: 500 });
   }
 }
-

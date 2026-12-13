@@ -139,7 +139,7 @@ export default function GitVisualizerProjectPage() {
             Git Visualizer is an interactive learning tool that removes Git confusion by mapping commits, branch pointers, and HEAD movements on a directed acyclic graph (DAG), computed and rendered in real time on an HTML5 canvas.
           </p>
 
-<div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-[#222933] bg-white dark:bg-[#0F1216] shadow-sm mb-8 font-mono text-xs">
+<div className="glass-card grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-[#222933] bg-white dark:bg-[#0F1216] shadow-sm mb-8 font-mono text-xs">
             <div>
               <span className="text-[#64748B] dark:text-[#94A3B8] block mb-1">Creator</span>
               <strong className="text-[#0F172A] dark:text-[#F9FAFB]">Me (dszae)</strong>
@@ -234,7 +234,7 @@ export default function GitVisualizerProjectPage() {
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            <div className="p-6 rounded-2xl border border-slate-200 dark:border-[#222933] bg-white dark:bg-[#0F1216] shadow-sm">
+            <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-[#222933] bg-white dark:bg-[#0F1216] shadow-sm">
               <span className="text-3xl font-extrabold text-[#065F46] dark:text-[#34D399] font-mono block mb-1">
                 60 FPS
               </span>
@@ -246,7 +246,7 @@ export default function GitVisualizerProjectPage() {
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl border border-slate-200 dark:border-[#222933] bg-white dark:bg-[#0F1216] shadow-sm">
+            <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-[#222933] bg-white dark:bg-[#0F1216] shadow-sm">
               <span className="text-3xl font-extrabold text-[#065F46] dark:text-[#34D399] font-mono block mb-1">
                 DAG Model
               </span>
@@ -258,7 +258,7 @@ export default function GitVisualizerProjectPage() {
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl border border-slate-200 dark:border-[#222933] bg-white dark:bg-[#0F1216] shadow-sm">
+            <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-[#222933] bg-white dark:bg-[#0F1216] shadow-sm">
               <span className="text-3xl font-extrabold text-[#065F46] dark:text-[#34D399] font-mono block mb-1">
                 In-Memory
               </span>
@@ -283,7 +283,7 @@ export default function GitVisualizerProjectPage() {
           </div>
 
           <div className="space-y-6">
-            <div className="p-6 rounded-2xl border border-slate-200 dark:border-[#222933] bg-white dark:bg-[#0F1216]">
+            <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-[#222933] bg-white dark:bg-[#0F1216]">
               <h3 className="text-lg font-bold text-[#0F172A] dark:text-[#F9FAFB] mb-2 flex items-center gap-2">
                 <span className="font-mono text-[#065F46] dark:text-[#34D399] text-sm">01.</span>
                 Immutable Commits &amp; Dynamic Branch Pointers
@@ -303,7 +303,7 @@ export default function GitVisualizerProjectPage() {
               </ul>
             </div>
 
-            <div className="p-6 rounded-2xl border border-slate-200 dark:border-[#222933] bg-white dark:bg-[#0F1216]">
+            <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-[#222933] bg-white dark:bg-[#0F1216]">
               <h3 className="text-lg font-bold text-[#0F172A] dark:text-[#F9FAFB] mb-2 flex items-center gap-2">
                 <span className="font-mono text-[#065F46] dark:text-[#34D399] text-sm">02.</span>
                 Collision Avoidance &amp; Bezier Branch Topologies

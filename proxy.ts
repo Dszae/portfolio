@@ -17,6 +17,33 @@ export function proxy(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
 
+  // Enforce centralized defense-in-depth gate on admin API routes (excluding auth endpoints).
+  if (pathname.startsWith('/api/admin/') && !pathname.startsWith('/api/admin/auth')) {
+    const hasSessionCookie = Boolean(request.cookies.get('admin_session')?.value);
+    if (!hasSessionCookie) {
+      return NextResponse.json({ error: 'Unauthorized', code: 'unauthorized' }, { status: 401 });
+    }
+    const method = request.method.toUpperCase();
+    if (method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE') {
+      const origin = request.headers.get('origin');
+      const fetchSite = request.headers.get('sec-fetch-site');
+      if (!origin && fetchSite !== 'same-origin') {
+        return NextResponse.json({ error: 'Request blocked', code: 'forbidden' }, { status: 403 });
+      }
+      if (origin) {
+        try {
+          const originHost = new URL(origin).host.toLowerCase();
+          const reqHost = (request.headers.get('host') || url.host).toLowerCase();
+          if (originHost !== reqHost) {
+            return NextResponse.json({ error: 'Request blocked', code: 'forbidden' }, { status: 403 });
+          }
+        } catch {
+          return NextResponse.json({ error: 'Request blocked', code: 'forbidden' }, { status: 403 });
+        }
+      }
+    }
+  }
+
   // Keep API and Next.js internal requests out of the markdown negotiation path.
   if (pathname.startsWith('/api/') || pathname.startsWith('/_next/')) {
     return NextResponse.next();

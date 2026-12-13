@@ -7,6 +7,7 @@ import BreadcrumbJsonLd from '@/components/BreadcrumbJsonLd';
 import PagePagination from '@/components/PagePagination';
 import { getProjectBySlug, getProjects, getSiteSettings } from '@/lib/dataService';
 import { generatePageMetadata, buildProjectJsonLd } from '@/lib/seoEngine';
+import { sanitizeHref } from '@/lib/urlSafety';
 
 export const revalidate = 60;
 
@@ -113,9 +114,9 @@ export default async function DynamicProjectPage({ params }) {
             </h1>
 
 <div className="flex flex-wrap items-center gap-3">
-              {project.live_url && (
+              {sanitizeHref(project.live_url) && (
                 <a
-                  href={project.live_url}
+                  href={sanitizeHref(project.live_url)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-5 py-2.5 rounded-xl bg-[#065F46] hover:bg-[#044E39] dark:bg-[#34D399] dark:hover:bg-[#6EE7B7] text-white dark:text-[#090B0E] font-semibold text-xs transition-colors inline-flex items-center gap-2 shadow-sm"
@@ -126,9 +127,9 @@ export default async function DynamicProjectPage({ params }) {
                   </svg>
                 </a>
               )}
-              {project.github_url && (
+              {sanitizeHref(project.github_url) && (
                 <a
-                  href={project.github_url}
+                  href={sanitizeHref(project.github_url)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold text-xs transition-colors inline-flex items-center gap-2"

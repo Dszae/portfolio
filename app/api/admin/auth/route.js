@@ -4,6 +4,8 @@ import {
   fingerprint,
   getSession,
   isAuthConfigured,
+  isTotpEnabled,
+  verifyAdminTotp,
   verifyCredentials,
 } from '@/lib/adminAuth';
 import { getLoginThrottle, recordLoginFailure, recordLoginSuccess } from '@/lib/loginRateLimit';
@@ -26,6 +28,7 @@ export async function POST(request) {
 
   const username = typeof body.username === 'string' ? body.username.trim() : '';
   const password = typeof body.password === 'string' ? body.password : '';
+  const totp = typeof body.totp === 'string' ? body.totp.trim() : '';
   if (!username || !password) {
     return json({ error: 'Enter your username and password', code: 'missing_fields' }, 400);
   }
@@ -51,10 +54,21 @@ export async function POST(request) {
         {
           error: 'Incorrect username or password',
           code: 'invalid_credentials',
-          attemptsRemaining: after.remaining,
         },
         401
       );
+    }
+
+    if (isTotpEnabled()) {
+      if (!totp) {
+        return json({ error: 'Enter your 6-digit authenticator code', code: 'totp_required' }, 401);
+      }
+      if (!(await verifyAdminTotp(totp))) {
+        const after = await recordLoginFailure(clientKey);
+        await new Promise((resolve) => setTimeout(resolve, FAILURE_DELAY_MS));
+        if (after.blocked) return tooManyRequests(after.retryAfterSeconds, 'Too many failed attempts');
+        return json({ error: 'Invalid authenticator code', code: 'invalid_totp' }, 401);
+      }
     }
 
     await recordLoginSuccess(clientKey);

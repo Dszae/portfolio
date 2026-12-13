@@ -1,6 +1,6 @@
 import { fingerprint } from '@/lib/adminAuth';
 import { isEmailResetAvailable, requestPasswordReset } from '@/lib/adminPasswordReset';
-import { takeAttempt } from '@/lib/loginRateLimit';
+import { takeDistributedAttempt } from '@/lib/loginRateLimit';
 import { clientAddress, isSameOrigin, json, linkOrigin, readJson, tooManyRequests } from '@/lib/adminRequest';
 
 export const dynamic = 'force-dynamic';
@@ -27,7 +27,7 @@ export async function POST(request) {
   const started = Date.now();
   try {
     const clientKey = await fingerprint(clientAddress(request));
-    const gate = takeAttempt('recover', clientKey, MAX_REQUESTS, WINDOW_MS);
+    const gate = await takeDistributedAttempt('recover', clientKey, MAX_REQUESTS, WINDOW_MS);
     if (!gate.allowed) return tooManyRequests(gate.retryAfterSeconds, 'Too many reset requests');
 
     if (!(await isEmailResetAvailable())) {

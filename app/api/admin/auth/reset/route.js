@@ -1,6 +1,6 @@
 import { destroySession, fingerprint } from '@/lib/adminAuth';
 import { completePasswordReset } from '@/lib/adminPasswordReset';
-import { takeAttempt } from '@/lib/loginRateLimit';
+import { takeDistributedAttempt } from '@/lib/loginRateLimit';
 import { clientAddress, isSameOrigin, json, readJson, tooManyRequests } from '@/lib/adminRequest';
 
 export const dynamic = 'force-dynamic';
@@ -23,7 +23,7 @@ export async function POST(request) {
 
   try {
     const clientKey = await fingerprint(clientAddress(request));
-    const gate = takeAttempt('reset', clientKey, MAX_ATTEMPTS, WINDOW_MS);
+    const gate = await takeDistributedAttempt('reset', clientKey, MAX_ATTEMPTS, WINDOW_MS);
     if (!gate.allowed) return tooManyRequests(gate.retryAfterSeconds, 'Too many attempts');
 
     const result = await completePasswordReset({ token, password, clientKey });

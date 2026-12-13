@@ -49,7 +49,7 @@ export default function CertificatesClientView({ certificates, jsonLd }) {
                       type="button"
                       aria-label={`Open certificate: ${cert.title}, issued by ${cert.org}`}
                       key={cert.id}
-                      className="group relative w-full aspect-[7/5] rounded-xl overflow-hidden border border-[#CBD5E1] dark:border-[#222933] bg-white dark:bg-[#0F1216] shadow-sm hover:shadow-md cursor-pointer transition-shadow"
+                      className="photo-skeleton group relative w-full aspect-[7/5] rounded-xl overflow-hidden border border-[#CBD5E1] dark:border-[#222933] bg-white dark:bg-[#0F1216] shadow-sm hover:shadow-md cursor-pointer transition-shadow"
                       onClick={() => setSelectedImage({
                         src: cert.img,
                         title: cert.title,

@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { isAuthenticated } from '@/lib/adminAuth';
+import { isSameOrigin } from '@/lib/adminRequest';
+import { timingSafeEqualText } from '@/lib/adminPassword';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,12 +25,12 @@ const CORE_URLS = [
 ];
 
 export async function POST(request) {
-  const isAuth = await isAuthenticated();
   const authHeader = request.headers.get('authorization');
   const cronSecret = process.env.CRON_SECRET;
-  const isSecretValid = Boolean(cronSecret && authHeader === `Bearer ${cronSecret}`);
+  const isSecretValid = Boolean(cronSecret && authHeader && timingSafeEqualText(authHeader, `Bearer ${cronSecret}`));
+  const isSessionAuth = !isSecretValid && isSameOrigin(request) && (await isAuthenticated());
 
-  if (!isAuth && !isSecretValid) {
+  if (!isSessionAuth && !isSecretValid) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
@@ -67,15 +69,18 @@ export async function POST(request) {
       submittedUrls: CORE_URLS.length,
       results,
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      { success: false, error: error.message },
+      { success: false, error: 'IndexNow submission failed' },
       { status: 500 }
     );
   }
 }
 
 export async function GET() {
-  return POST(null);
+  return NextResponse.json(
+    { error: 'Method Not Allowed' },
+    { status: 405, headers: { Allow: 'POST' } }
+  );
 }
 

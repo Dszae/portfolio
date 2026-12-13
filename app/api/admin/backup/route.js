@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
-import { isAuthenticated } from '@/lib/adminAuth';
+import { requireAdmin } from '@/lib/adminAuth';
 import {
   getProjects,
   getArticles,
@@ -11,12 +12,27 @@ import {
   getServices,
   getTestimonials,
   getSiteSettings,
-  getContactMessages
+  getContactMessages,
 } from '@/lib/dataService';
 
-export async function GET() {
-  const isAuth = await isAuthenticated();
-  if (!isAuth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+const RowArraySchema = z.array(z.record(z.string().max(64), z.unknown())).max(500);
+const BackupRestoreSchema = z.object({
+  data: z.object({
+    certificates: RowArraySchema.optional(),
+    gallery: RowArraySchema.optional(),
+    projects: RowArraySchema.optional(),
+    articles: RowArraySchema.optional(),
+    skills: RowArraySchema.optional(),
+    experiences: RowArraySchema.optional(),
+    services: RowArraySchema.optional(),
+    testimonials: RowArraySchema.optional(),
+    settings: z.record(z.string().regex(/^[a-z0-9_]{1,50}$/), z.record(z.string().max(64), z.unknown())).optional(),
+  }),
+});
+
+export async function GET(request) {
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
 
   try {
     const [
@@ -29,7 +45,7 @@ export async function GET() {
       services,
       testimonials,
       settings,
-      messages
+      messages,
     ] = await Promise.all([
       getProjects(),
       getArticles(),
@@ -40,8 +56,16 @@ export async function GET() {
       getServices(),
       getTestimonials(),
       getSiteSettings(),
-      getContactMessages()
+      getContactMessages(),
     ]);
+
+    try {
+      await supabaseAdmin.from('activity_logs').insert({
+        action: 'backup_exported',
+        entity: 'admin_backup',
+        details: 'Full portfolio backup downloaded',
+      });
+    } catch {}
 
     const backupPayload = {
       version: '2.0.0',
@@ -57,77 +81,79 @@ export async function GET() {
         services,
         testimonials,
         settings,
-        messages
-      }
+        messages,
+      },
     };
 
     return new NextResponse(JSON.stringify(backupPayload, null, 2), {
       status: 200,
       headers: {
         'Content-Type': 'application/json',
-        'Content-Disposition': `attachment; filename="portfolio-backup-${new Date().toISOString().split('T')[0]}.json"`
-      }
+        'Cache-Control': 'no-store',
+        'Content-Disposition': `attachment; filename="portfolio-backup-${new Date().toISOString().split('T')[0]}.json"`,
+      },
     });
-  } catch (err) {
-    return NextResponse.json({ error: err.message || 'Backup export failed' }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: 'Backup export failed' }, { status: 500 });
   }
 }
 
 export async function POST(request) {
-  const isAuth = await isAuthenticated();
-  if (!isAuth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
 
   try {
-    const body = await request.json();
-    if (!body || !body.data) {
+    const rawBody = await request.json();
+    const parsed = BackupRestoreSchema.safeParse(rawBody);
+    if (!parsed.success) {
       return NextResponse.json({ error: 'Invalid backup format' }, { status: 400 });
     }
 
-    const { certificates, gallery, projects, articles, skills, experiences, services, testimonials, settings } = body.data;
+    const { certificates, gallery, projects, articles, skills, experiences, services, testimonials, settings } = parsed.data.data;
 
     let restoredCount = 0;
+    const tableBatches = [
+      ['certificates', certificates],
+      ['gallery_images', gallery],
+      ['projects', projects],
+      ['articles', articles],
+      ['skills', skills],
+      ['experiences', experiences],
+      ['services', services],
+      ['testimonials', testimonials],
+    ];
 
-    if (certificates && certificates.length) {
-      await supabaseAdmin.from('certificates').upsert(certificates, { onConflict: 'id' });
-      restoredCount += certificates.length;
-    }
-    if (gallery && gallery.length) {
-      await supabaseAdmin.from('gallery_images').upsert(gallery, { onConflict: 'id' });
-      restoredCount += gallery.length;
-    }
-    if (projects && projects.length) {
-      await supabaseAdmin.from('projects').upsert(projects, { onConflict: 'id' });
-      restoredCount += projects.length;
-    }
-    if (articles && articles.length) {
-      await supabaseAdmin.from('articles').upsert(articles, { onConflict: 'id' });
-      restoredCount += articles.length;
-    }
-    if (skills && skills.length) {
-      await supabaseAdmin.from('skills').upsert(skills, { onConflict: 'id' });
-      restoredCount += skills.length;
-    }
-    if (experiences && experiences.length) {
-      await supabaseAdmin.from('experiences').upsert(experiences, { onConflict: 'id' });
-      restoredCount += experiences.length;
-    }
-    if (services && services.length) {
-      await supabaseAdmin.from('services').upsert(services, { onConflict: 'id' });
-      restoredCount += services.length;
-    }
-    if (testimonials && testimonials.length) {
-      await supabaseAdmin.from('testimonials').upsert(testimonials, { onConflict: 'id' });
-      restoredCount += testimonials.length;
-    }
-    if (settings) {
-      for (const [key, val] of Object.entries(settings)) {
-        await supabaseAdmin.from('site_settings').upsert({ id: key, value: val }, { onConflict: 'id' });
+    for (const [table, rows] of tableBatches) {
+      if (rows && rows.length > 0) {
+        const { error } = await supabaseAdmin.from(table).upsert(rows, { onConflict: 'id' });
+        if (error) {
+          console.error(`Backup restore failed on ${table}:`, error.message);
+          return NextResponse.json({ error: `Restore failed on ${table}` }, { status: 500 });
+        }
+        restoredCount += rows.length;
       }
     }
 
+    if (settings) {
+      for (const [key, val] of Object.entries(settings)) {
+        const { error } = await supabaseAdmin.from('site_settings').upsert({ id: key, value: val }, { onConflict: 'id' });
+        if (error) {
+          console.error(`Backup restore failed on site_settings:${key}:`, error.message);
+          return NextResponse.json({ error: 'Restore failed on site_settings' }, { status: 500 });
+        }
+      }
+    }
+
+    try {
+      await supabaseAdmin.from('activity_logs').insert({
+        action: 'backup_restored',
+        entity: 'admin_backup',
+        details: `Restored ${restoredCount} records`,
+      });
+    } catch {}
+
     return NextResponse.json({ success: true, restoredCount });
-  } catch (err) {
-    return NextResponse.json({ error: err.message || 'Restore failed' }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: 'Restore failed' }, { status: 500 });
   }
 }
-

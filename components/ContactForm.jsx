@@ -28,6 +28,7 @@ if (formData.get("botcheck")) {
 
     const name = (formData.get("name") || "").toString().trim();
     const email = (formData.get("email") || "").toString().trim();
+    const subject = (formData.get("subject") || "Portfolio Inquiry").toString().trim();
     const message = (formData.get("message") || "").toString().trim();
 
     if (!name || name.length > 100) {

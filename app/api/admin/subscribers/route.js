@@ -1,46 +1,55 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
-import { isAuthenticated } from '@/lib/adminAuth';
+import { requireAdmin } from '@/lib/adminAuth';
 import { getSubscribers } from '@/lib/dataService';
 
-export async function GET() {
-  const isAuth = await isAuthenticated();
-  if (!isAuth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+const AddSubscriberSchema = z.object({
+  email: z.string().trim().email().max(150),
+});
+
+export async function GET(request) {
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
   const data = await getSubscribers();
   return NextResponse.json({ data });
 }
 
 export async function DELETE(request) {
-  const isAuth = await isAuthenticated();
-  if (!isAuth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
 
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
-    if (!id) return NextResponse.json({ error: 'ID is required' }, { status: 400 });
+    if (!id || !/^\d+$/.test(id)) {
+      return NextResponse.json({ error: 'Valid numeric ID is required' }, { status: 400 });
+    }
 
     const { error } = await supabaseAdmin.from('newsletter_subscribers').delete().eq('id', id);
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) {
+      console.error('Subscriber delete error:', error.message);
+      return NextResponse.json({ error: 'Failed to delete subscriber' }, { status: 500 });
+    }
     return NextResponse.json({ success: true });
-  } catch (err) {
-    return NextResponse.json({ error: err.message || 'Server error' }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }
 
 export async function POST(request) {
-  const isAuth = await isAuthenticated();
-  if (!isAuth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
 
   try {
-    const body = await request.json();
-    const { email } = body;
-    if (!email || !email.includes('@')) {
+    const parsed = AddSubscriberSchema.safeParse(await request.json());
+    if (!parsed.success) {
       return NextResponse.json({ error: 'Valid email is required' }, { status: 400 });
     }
 
     const { data, error } = await supabaseAdmin
       .from('newsletter_subscribers')
-      .insert([{ email: email.toLowerCase().trim(), status: 'active', subscribed_at: new Date().toISOString() }])
+      .insert([{ email: parsed.data.email.toLowerCase(), status: 'active', subscribed_at: new Date().toISOString() }])
       .select()
       .single();
 
@@ -48,12 +57,12 @@ export async function POST(request) {
       if (error.code === '23505') {
         return NextResponse.json({ error: 'Email already subscribed' }, { status: 409 });
       }
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      console.error('Subscriber add error:', error.message);
+      return NextResponse.json({ error: 'Failed to add subscriber' }, { status: 500 });
     }
 
     return NextResponse.json({ success: true, data });
-  } catch (err) {
-    return NextResponse.json({ error: err.message || 'Server error' }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }
-

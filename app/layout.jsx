@@ -136,7 +136,11 @@ export default async function RootLayout({ children }) {
   const safeFeaturesJson = JSON.stringify({
     announcement: settings.announcement || null,
     popup: settings.popup || null,
-  }).replace(/</g, '\\u003c');
+  })
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
 
   return (
     <html lang="en" className={`dark ${manrope.variable} ${geistMono.variable}`} suppressHydrationWarning>

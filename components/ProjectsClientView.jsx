@@ -166,7 +166,7 @@ export default function ProjectsClientView({ initialProjects = [], jsonLd = null
                             href={project.detailUrl || project.liveUrl || '#'}
                             target={project.detailUrl ? undefined : '_blank'}
                             rel={project.detailUrl ? undefined : 'noopener noreferrer'}
-                            className="group block relative rounded-2xl overflow-hidden border border-slate-200 dark:border-[#222933] bg-slate-100 dark:bg-[#0F1216] shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-[#065F46] dark:focus-visible:outline-[#34D399]"
+                            className="glass-card group block relative rounded-2xl overflow-hidden border border-slate-200 dark:border-[#222933] bg-slate-100 dark:bg-[#0F1216] shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-[#065F46] dark:focus-visible:outline-[#34D399]"
                             aria-label={project.detailUrl ? `View ${project.title} case study` : `View ${project.title}`}
                           >
                             {project.image ? (
@@ -208,7 +208,7 @@ export default function ProjectsClientView({ initialProjects = [], jsonLd = null
                             </Link>
                           </h2>
 
-                          <div className="p-5 sm:p-6 rounded-xl bg-white dark:bg-[#0F1216] border border-slate-200 dark:border-[#222933] shadow-sm mb-4">
+                          <div className="glass-card p-5 sm:p-6 rounded-xl bg-white dark:bg-[#0F1216] border border-slate-200 dark:border-[#222933] shadow-sm mb-4">
                             <p className="card-description">{project.description}</p>
                           </div>
 
@@ -284,6 +284,20 @@ export default function ProjectsClientView({ initialProjects = [], jsonLd = null
                 </div>
               )}
 
+              <div className="mb-20 flex flex-col items-center gap-4 border-t border-slate-200 pt-12 text-center dark:border-[#222933]">
+                <p className="text-sm sm:text-base text-[#475569] dark:text-[#A7B0BE]">
+                  More experiments, tools and source code live on GitHub.
+                </p>
+                <a
+                  href="https://github.com/Dszae?tab=repositories"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hero-button hero-button-primary inline-flex items-center gap-2 text-sm font-semibold"
+                >
+                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.332-5.467-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" /></svg>
+                  <span>See all repositories on GitHub</span>
+                </a>
+              </div>
 
               <PagePagination 
                 prev={{ label: 'Technical Skills', path: '/skills' }} 
