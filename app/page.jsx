@@ -8,8 +8,8 @@ import { HomePageJsonLd } from '../components/JsonLdSchema';
 
 const SKILLS_PREVIEW = [
   {
-    title: "Software & Web Development",
-    description: "C, C++, Python, React, Next.js, and practical software systems architecture.",
+    title: "Computer Engineering",
+    description: "C, C++, Python, data structures, and the React and Next.js tools behind my projects.",
     href: "/skills",
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -41,12 +41,12 @@ const SKILLS_PREVIEW = [
 
 const FEATURED_PROJECTS = [
   {
-    name: "Sportivo - Live Sports Platform",
-    description: "A real-time sports discovery platform combining live score telemetry, upcoming fixtures, and dynamic multi-server stream switching for football, cricket, and basketball.",
-    href: "/projects/sportivo",
-    image: "/sportivo-preview.webp",
-    liveUrl: "https://sportivo.dipeshsapkota7.com.np/",
-    linkLabel: "Visit Sportivo",
+    name: "Shuddha Voice",
+    description: "Free voice cleanup that runs in the browser: noise reduction, 50/60 Hz hum removal, a de-esser, a leveler and LUFS loudness for YouTube and podcasts. Audio never leaves the device.",
+    href: "/projects/shuddha-voice",
+    image: "/projects/shuddha-voice.webp",
+    liveUrl: "https://dszae.is-a.dev/Shuddha-Voice/",
+    linkLabel: "Open Shuddha Voice",
   },
   {
     name: "IOE Admission Hub",
@@ -79,7 +79,7 @@ const CORE_SECTIONS = [
   },
   {
     title: "Engineering Projects",
-    description: "Flagship web platforms (Sportivo, Git Visualizer, IOE Admission Guide) and creative media work.",
+    description: "Shuddha Voice, IOE Admission Hub, Git Visualizer and other projects, plus creative media work.",
     href: "/projects",
     cta: "Explore portfolio",
   },
@@ -198,7 +198,7 @@ export default function Home() {
                     Featured Engineering Projects
                   </h2>
                   <p className="mt-3 max-w-2xl text-[#475569] dark:text-[#A7B0BE]">
-                    Explore Sportivo, the IOE Admission Guide admission hub, and Git Visualizer from my engineering practice.
+                    Explore Shuddha Voice, the IOE Admission Hub, and Git Visualizer from my engineering practice.
                   </p>
                 </div>
                 <Link href="/projects" className="font-mono text-sm font-semibold text-[#065F46] hover:underline dark:text-[#34D399]">
