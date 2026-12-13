@@ -1,97 +1,119 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
-import { isAuthenticated } from '@/lib/adminAuth';
+import { requireAdmin } from '@/lib/adminAuth';
 import { getSkills } from '@/lib/dataService';
 import { revalidateResource } from '@/lib/revalidationEngine';
 
-export async function GET() {
-  const isAuth = await isAuthenticated();
-  if (!isAuth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+const SkillSchema = z.object({
+  name: z.string().trim().min(1).max(100),
+  category: z.string().trim().min(1).max(100),
+  proficiency: z.coerce.number().int().min(0).max(100).optional(),
+  icon: z.string().trim().max(50).optional(),
+  order_index: z.coerce.number().int().min(0).max(10000).optional(),
+});
+
+const SkillUpdateSchema = SkillSchema.partial().extend({
+  id: z.union([z.number().int().positive(), z.string().regex(/^\d+$/)]),
+});
+
+export async function GET(request) {
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
   const data = await getSkills();
   return NextResponse.json({ data });
 }
 
 export async function POST(request) {
-  const isAuth = await isAuthenticated();
-  if (!isAuth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
 
   try {
-    const body = await request.json();
-    const { name, category, proficiency, icon, order_index } = body;
-
-    if (!name || !category) {
-      return NextResponse.json({ error: 'Name and category are required' }, { status: 400 });
+    const parsed = SkillSchema.safeParse(await request.json());
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'Valid name and category are required' }, { status: 400 });
     }
 
+    const { name, category, proficiency, icon, order_index } = parsed.data;
     const { data, error } = await supabaseAdmin
       .from('skills')
       .insert([{
         name,
         category,
-        proficiency: parseInt(proficiency || 85, 10),
+        proficiency: proficiency ?? 85,
         icon: icon || 'Code',
-        order_index: parseInt(order_index || 0, 10)
+        order_index: order_index ?? 0,
       }])
       .select()
       .single();
 
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) {
+      console.error('Skill create error:', error.message);
+      return NextResponse.json({ error: 'Failed to create skill' }, { status: 500 });
+    }
 
     await revalidateResource('skills', [], 'create');
     return NextResponse.json({ success: true, data });
-  } catch (err) {
-    return NextResponse.json({ error: err.message || 'Server error' }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }
 
 export async function PUT(request) {
-  const isAuth = await isAuthenticated();
-  if (!isAuth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
 
   try {
-    const body = await request.json();
-    const { id, name, category, proficiency, icon, order_index } = body;
+    const parsed = SkillUpdateSchema.safeParse(await request.json());
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'Invalid skill update payload' }, { status: 400 });
+    }
 
-    if (!id) return NextResponse.json({ error: 'ID is required' }, { status: 400 });
+    const { id, name, category, proficiency, icon, order_index } = parsed.data;
+    const updatePayload = {};
+    if (name !== undefined) updatePayload.name = name;
+    if (category !== undefined) updatePayload.category = category;
+    if (proficiency !== undefined) updatePayload.proficiency = proficiency;
+    if (icon !== undefined) updatePayload.icon = icon;
+    if (order_index !== undefined) updatePayload.order_index = order_index;
 
     const { data, error } = await supabaseAdmin
       .from('skills')
-      .update({
-        name,
-        category,
-        proficiency: parseInt(proficiency || 85, 10),
-        icon,
-        order_index: parseInt(order_index || 0, 10)
-      })
+      .update(updatePayload)
       .eq('id', id)
       .select()
       .single();
 
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) {
+      console.error('Skill update error:', error.message);
+      return NextResponse.json({ error: 'Failed to update skill' }, { status: 500 });
+    }
 
     await revalidateResource('skills', [], 'update');
     return NextResponse.json({ success: true, data });
-  } catch (err) {
-    return NextResponse.json({ error: err.message || 'Server error' }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }
 
 export async function DELETE(request) {
-  const isAuth = await isAuthenticated();
-  if (!isAuth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
 
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
-    if (!id) return NextResponse.json({ error: 'ID is required' }, { status: 400 });
+    if (!id || !/^\d+$/.test(id)) return NextResponse.json({ error: 'Valid numeric ID is required' }, { status: 400 });
 
     const { error } = await supabaseAdmin.from('skills').delete().eq('id', id);
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) {
+      console.error('Skill delete error:', error.message);
+      return NextResponse.json({ error: 'Failed to delete skill' }, { status: 500 });
+    }
 
     await revalidateResource('skills', [], 'delete');
     return NextResponse.json({ success: true });
-  } catch (err) {
-    return NextResponse.json({ error: err.message || 'Server error' }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }
-

@@ -1,10 +1,18 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
-import { isAuthenticated } from '@/lib/adminAuth';
+import { requireAdmin } from '@/lib/adminAuth';
+import { isSafeHref } from '@/lib/urlSafety';
 
-export async function GET() {
-  const isAuth = await isAuthenticated();
-  if (!isAuth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+const RedirectSchema = z.object({
+  source_path: z.string().trim().min(1).max(200),
+  destination_url: z.string().trim().min(1).max(500).refine((u) => isSafeHref(u), 'Unsafe destination URL'),
+  permanent: z.boolean().optional(),
+});
+
+export async function GET(request) {
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
 
   try {
     const { data, error } = await supabaseAdmin
@@ -16,8 +24,8 @@ export async function GET() {
       return NextResponse.json({
         data: [
           { id: 1, source_path: '/sports', destination_url: '/projects/sportivo', permanent: true },
-          { id: 2, source_path: '/git', destination_url: '/projects/git-visualizer', permanent: true }
-        ]
+          { id: 2, source_path: '/git', destination_url: '/projects/git-visualizer', permanent: true },
+        ],
       });
     }
     return NextResponse.json({ data: data || [] });
@@ -25,55 +33,64 @@ export async function GET() {
     return NextResponse.json({
       data: [
         { id: 1, source_path: '/sports', destination_url: '/projects/sportivo', permanent: true },
-        { id: 2, source_path: '/git', destination_url: '/projects/git-visualizer', permanent: true }
-      ]
+        { id: 2, source_path: '/git', destination_url: '/projects/git-visualizer', permanent: true },
+      ],
     });
   }
 }
 
 export async function POST(request) {
-  const isAuth = await isAuthenticated();
-  if (!isAuth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
 
   try {
-    const body = await request.json();
-    const { source_path, destination_url, permanent } = body;
-
-    if (!source_path || !destination_url) {
-      return NextResponse.json({ error: 'Source path and destination URL are required' }, { status: 400 });
+    const parsed = RedirectSchema.safeParse(await request.json());
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'Valid source path and safe destination URL are required' }, { status: 400 });
     }
+
+    const { source_path, destination_url, permanent } = parsed.data;
 
     const { data, error } = await supabaseAdmin
       .from('redirects')
-      .insert([{
-        source_path: source_path.startsWith('/') ? source_path : `/${source_path}`,
-        destination_url,
-        permanent: typeof permanent === 'boolean' ? permanent : true
-      }])
+      .insert([
+        {
+          source_path: source_path.startsWith('/') ? source_path : `/${source_path}`,
+          destination_url,
+          permanent: typeof permanent === 'boolean' ? permanent : true,
+        },
+      ])
       .select()
       .single();
 
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) {
+      console.error('Redirect insert error:', error.message);
+      return NextResponse.json({ error: 'Failed to create redirect' }, { status: 500 });
+    }
     return NextResponse.json({ success: true, data });
-  } catch (err) {
-    return NextResponse.json({ error: err.message || 'Server error' }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }
 
 export async function DELETE(request) {
-  const isAuth = await isAuthenticated();
-  if (!isAuth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
 
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
-    if (!id) return NextResponse.json({ error: 'ID is required' }, { status: 400 });
+    if (!id || !/^\d+$/.test(id)) {
+      return NextResponse.json({ error: 'Valid numeric ID is required' }, { status: 400 });
+    }
 
     const { error } = await supabaseAdmin.from('redirects').delete().eq('id', id);
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) {
+      console.error('Redirect delete error:', error.message);
+      return NextResponse.json({ error: 'Failed to delete redirect' }, { status: 500 });
+    }
     return NextResponse.json({ success: true });
-  } catch (err) {
-    return NextResponse.json({ error: err.message || 'Server error' }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }
-

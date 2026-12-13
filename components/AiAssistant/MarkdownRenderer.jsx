@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { withoutEmoji } from '@/lib/uiText';
+import { isSafeHref } from '@/lib/urlSafety';
 
 export default function MarkdownRenderer({ content }) {
   if (!content) return null;
@@ -125,6 +126,12 @@ function renderFormattedText(text) {
     }
     if (typeof label === 'string' && (label.includes('dipesh-sapkota') || label.includes('dszae'))) {
       label = label.replace(/(dipesh-sapkota|dszae)/g, 'dipeshsapkota7');
+    }
+
+    if (!isSafeHref(href)) {
+      parts.push(label);
+      lastIndex = linkRegex.lastIndex;
+      continue;
     }
 
     const isInternal = href.startsWith('/') || href.includes('dipeshsapkota7.com.np');

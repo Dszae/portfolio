@@ -174,16 +174,32 @@ CREATE TABLE IF NOT EXISTS public.visitor_events (
 );
 
 -- ==============================================================================
--- CRUCIAL PRIVILEGES & PERMISSIONS (FIXES 42501 "permission denied for table")
+-- LEAST-PRIVILEGE GRANTS (service_role only for writes & private tables)
 -- ==============================================================================
-GRANT USAGE ON SCHEMA public TO postgres, anon, authenticated, service_role;
-GRANT ALL ON ALL TABLES IN SCHEMA public TO postgres, anon, authenticated, service_role;
-GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO postgres, anon, authenticated, service_role;
-GRANT ALL ON ALL ROUTINES IN SCHEMA public TO postgres, anon, authenticated, service_role;
+REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon, authenticated;
+REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM anon, authenticated;
+REVOKE ALL ON ALL ROUTINES IN SCHEMA public FROM anon, authenticated;
 
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO postgres, anon, authenticated, service_role;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO postgres, anon, authenticated, service_role;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON ROUTINES TO postgres, anon, authenticated, service_role;
+GRANT USAGE ON SCHEMA public TO postgres, anon, authenticated, service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO postgres, service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO postgres, service_role;
+GRANT ALL ON ALL ROUTINES IN SCHEMA public TO postgres, service_role;
+
+GRANT SELECT ON
+    public.certificates,
+    public.gallery_images,
+    public.projects,
+    public.articles,
+    public.skills,
+    public.experiences,
+    public.services,
+    public.testimonials,
+    public.site_settings
+TO anon, authenticated;
+
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO postgres, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO postgres, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON ROUTINES TO postgres, service_role;
 
 -- ==============================================================================
 -- ROW LEVEL SECURITY (RLS) POLICIES
@@ -201,6 +217,7 @@ ALTER TABLE public.newsletter_subscribers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.redirects ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.activity_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.visitor_events ENABLE ROW LEVEL SECURITY;
 
 -- 1. Full Permissions for Service Role (Admin Panel backend)
 DROP POLICY IF EXISTS "Service Role All Certificates" ON public.certificates;
@@ -242,41 +259,41 @@ CREATE POLICY "Service Role All Redirects" ON public.redirects FOR ALL TO servic
 DROP POLICY IF EXISTS "Service Role All Logs" ON public.activity_logs;
 CREATE POLICY "Service Role All Logs" ON public.activity_logs FOR ALL TO service_role USING (true) WITH CHECK (true);
 
--- 2. Public Read Permissions (Safe for site visitors & search bots)
+DROP POLICY IF EXISTS "Service Role All Visitor Events" ON public.visitor_events;
+CREATE POLICY "Service Role All Visitor Events" ON public.visitor_events FOR ALL TO service_role USING (true) WITH CHECK (true);
+
+-- 2. Public Read Permissions (Published public content only)
 DROP POLICY IF EXISTS "Public Read Certificates" ON public.certificates;
-CREATE POLICY "Public Read Certificates" ON public.certificates FOR SELECT USING (true);
+CREATE POLICY "Public Read Certificates" ON public.certificates FOR SELECT TO anon, authenticated USING (true);
 
 DROP POLICY IF EXISTS "Public Read Gallery" ON public.gallery_images;
-CREATE POLICY "Public Read Gallery" ON public.gallery_images FOR SELECT USING (true);
+CREATE POLICY "Public Read Gallery" ON public.gallery_images FOR SELECT TO anon, authenticated USING (true);
 
 DROP POLICY IF EXISTS "Public Read Projects" ON public.projects;
-CREATE POLICY "Public Read Projects" ON public.projects FOR SELECT USING (true);
+CREATE POLICY "Public Read Projects" ON public.projects FOR SELECT TO anon, authenticated USING (status = 'published' OR status IS NULL);
 
 DROP POLICY IF EXISTS "Public Read Articles" ON public.articles;
-CREATE POLICY "Public Read Articles" ON public.articles FOR SELECT USING (true);
+CREATE POLICY "Public Read Articles" ON public.articles FOR SELECT TO anon, authenticated USING (status = 'published' OR status IS NULL);
 
 DROP POLICY IF EXISTS "Public Read Skills" ON public.skills;
-CREATE POLICY "Public Read Skills" ON public.skills FOR SELECT USING (true);
+CREATE POLICY "Public Read Skills" ON public.skills FOR SELECT TO anon, authenticated USING (true);
 
 DROP POLICY IF EXISTS "Public Read Experiences" ON public.experiences;
-CREATE POLICY "Public Read Experiences" ON public.experiences FOR SELECT USING (true);
+CREATE POLICY "Public Read Experiences" ON public.experiences FOR SELECT TO anon, authenticated USING (true);
 
 DROP POLICY IF EXISTS "Public Read Services" ON public.services;
-CREATE POLICY "Public Read Services" ON public.services FOR SELECT USING (true);
+CREATE POLICY "Public Read Services" ON public.services FOR SELECT TO anon, authenticated USING (is_active = true OR is_active IS NULL);
 
 DROP POLICY IF EXISTS "Public Read Testimonials" ON public.testimonials;
-CREATE POLICY "Public Read Testimonials" ON public.testimonials FOR SELECT USING (true);
+CREATE POLICY "Public Read Testimonials" ON public.testimonials FOR SELECT TO anon, authenticated USING (true);
 
 DROP POLICY IF EXISTS "Public Read Site Settings" ON public.site_settings;
-CREATE POLICY "Public Read Site Settings" ON public.site_settings FOR SELECT USING (true);
+CREATE POLICY "Public Read Site Settings" ON public.site_settings FOR SELECT TO anon, authenticated USING (true);
 
+-- Drop direct anon INSERT policies; writes go through rate-limited Next.js API routes via service_role.
 DROP POLICY IF EXISTS "Public Insert Contact Messages" ON public.contact_messages;
-CREATE POLICY "Public Insert Contact Messages" ON public.contact_messages FOR INSERT WITH CHECK (true);
-
 DROP POLICY IF EXISTS "Public Insert Newsletter" ON public.newsletter_subscribers;
-CREATE POLICY "Public Insert Newsletter" ON public.newsletter_subscribers FOR INSERT WITH CHECK (true);
 
--- ==============================================================================
 -- ==============================================================================
 -- STORAGE BUCKET CONFIGURATION
 -- ==============================================================================
@@ -285,10 +302,10 @@ VALUES ('portfolio-media', 'portfolio-media', true)
 ON CONFLICT (id) DO NOTHING;
 
 DROP POLICY IF EXISTS "Public Storage Read" ON storage.objects;
-CREATE POLICY "Public Storage Read" ON storage.objects FOR SELECT USING (bucket_id = 'portfolio-media');
+CREATE POLICY "Public Storage Read" ON storage.objects FOR SELECT TO anon, authenticated USING (bucket_id = 'portfolio-media');
 
 DROP POLICY IF EXISTS "Service Role Storage All" ON storage.objects;
-CREATE POLICY "Service Role Storage All" ON storage.objects FOR ALL USING (bucket_id = 'portfolio-media');
+CREATE POLICY "Service Role Storage All" ON storage.objects FOR ALL TO service_role USING (bucket_id = 'portfolio-media') WITH CHECK (bucket_id = 'portfolio-media');
 
 
 

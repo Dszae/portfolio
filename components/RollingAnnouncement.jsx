@@ -5,6 +5,7 @@ import React, { useState, useEffect, useSyncExternalStore } from 'react';
 const emptySubscribe = () => () => {};
 import Link from 'next/link';
 import { withoutEmoji } from '@/lib/uiText';
+import { sanitizeHref } from '@/lib/urlSafety';
 
 export const DEFAULT_ANNOUNCEMENT = {
   is_active: false,
@@ -136,9 +137,9 @@ export default function RollingAnnouncement({ onVisibilityChange }) {
                 <span className="font-medium tracking-wide text-slate-200">
                   {messageText}
                 </span>
-                {feature.link && (
+                {sanitizeHref(feature.link) && (
                   <Link 
-                    href={feature.link}
+                    href={sanitizeHref(feature.link)}
                     className="inline-flex items-center gap-1 font-semibold text-emerald-400 hover:text-emerald-300 underline underline-offset-2 ml-1"
                   >
                     <span>{withoutEmoji(feature.link_text || 'Learn more').trim()}</span>

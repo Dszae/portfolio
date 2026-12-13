@@ -91,7 +91,7 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://placeholder.supabase.co' }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || 'placeholder-anon-key' }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY || 'placeholder-service-key' }}
-          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD || 'placeholder-ci-password' }}
+          ADMIN_PASSWORD_HASH: ${{ secrets.ADMIN_PASSWORD_HASH || 'pbkdf2:100000:00000000000000000000000000000000:0000000000000000000000000000000000000000000000000000000000000000' }}
           ADMIN_SESSION_SECRET: ${{ secrets.ADMIN_SESSION_SECRET || 'placeholder-ci-session-secret-min-32-chars' }}
         run: npm run build
 

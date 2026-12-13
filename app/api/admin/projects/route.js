@@ -1,31 +1,56 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
-import { isAuthenticated } from '@/lib/adminAuth';
+import { requireAdmin } from '@/lib/adminAuth';
 import { getProjects } from '@/lib/dataService';
 import { revalidateResource } from '@/lib/revalidationEngine';
+import { isSafeHref } from '@/lib/urlSafety';
 
-export async function GET() {
-  const isAuth = await isAuthenticated();
-  if (!isAuth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+const SafeOptionalUrl = z.string().trim().max(500).refine((v) => !v || isSafeHref(v), 'Unsafe URL').optional();
+
+const ProjectBaseSchema = z.object({
+  title: z.string().trim().min(1).max(200),
+  slug: z.string().trim().max(200).regex(/^[a-z0-9-]+$/i, 'Invalid slug').optional(),
+  category: z.string().trim().max(50).optional(),
+  category_label: z.string().trim().max(100).optional(),
+  description: z.string().max(5000).optional(),
+  img: SafeOptionalUrl,
+  image: SafeOptionalUrl,
+  tech: z.union([z.array(z.string().max(60)).max(30), z.string().max(500)]).optional(),
+  live_url: SafeOptionalUrl,
+  liveUrl: SafeOptionalUrl,
+  github_url: SafeOptionalUrl,
+  githubUrl: SafeOptionalUrl,
+  video_url: SafeOptionalUrl,
+  featured: z.boolean().optional(),
+  status: z.enum(['published', 'draft']).optional(),
+});
+
+const ProjectUpdateSchema = ProjectBaseSchema.partial().extend({
+  id: z.union([z.number().int().positive(), z.string().regex(/^\d+$/)]).optional(),
+});
+
+export async function GET(request) {
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
   const data = await getProjects();
   return NextResponse.json({ data });
 }
 
 export async function POST(request) {
-  const isAuth = await isAuthenticated();
-  if (!isAuth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
 
   try {
-    const body = await request.json();
-    const { title, slug, category, category_label, description, img, image, tech, live_url, liveUrl, github_url, githubUrl, video_url, featured, status } = body;
-
-    if (!title) {
-      return NextResponse.json({ error: 'Title is required.' }, { status: 400 });
+    const parsed = ProjectBaseSchema.safeParse(await request.json());
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'Invalid project payload' }, { status: 400 });
     }
 
-    const finalSlug = (slug || title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''));
+    const { title, slug, category, category_label, description, img, image, tech, live_url, liveUrl, github_url, githubUrl, video_url, featured, status } = parsed.data;
+    const finalSlug = slug || title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     const finalImg = img || image || '/sportivo-preview.jpg';
-    const finalTech = Array.isArray(tech) ? tech : (typeof tech === 'string' ? tech.split(',').map(s => s.trim()).filter(Boolean) : []);
+    const finalTech = Array.isArray(tech) ? tech : (typeof tech === 'string' ? tech.split(',').map((s) => s.trim()).filter(Boolean) : []);
 
     const { data, error } = await supabaseAdmin
       .from('projects')
@@ -41,37 +66,37 @@ export async function POST(request) {
         github_url: github_url || githubUrl || '',
         video_url: video_url || '',
         featured: Boolean(featured),
-        status: status || 'published'
+        status: status || 'published',
       }])
       .select()
       .single();
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      console.error('Project create error:', error.message);
+      return NextResponse.json({ error: 'Failed to create project' }, { status: 500 });
     }
 
     await revalidateResource('projects', [`/projects/${finalSlug}`], 'create');
     return NextResponse.json({ success: true, data });
-  } catch (err) {
-    return NextResponse.json({ error: err.message || 'Server error' }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }
 
 export async function PUT(request) {
-  const isAuth = await isAuthenticated();
-  if (!isAuth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
 
   try {
-    const body = await request.json();
-    const { id, title, slug, category, category_label, description, img, image, tech, live_url, liveUrl, github_url, githubUrl, video_url, featured, status } = body;
+    const parsed = ProjectUpdateSchema.safeParse(await request.json());
+    if (!parsed.success || (!parsed.data.id && !parsed.data.slug)) {
+      return NextResponse.json({ error: 'Invalid project update payload' }, { status: 400 });
+    }
 
-    if (!id && !slug) return NextResponse.json({ error: 'ID or slug is required' }, { status: 400 });
+    const { id, title, slug, category, category_label, description, img, image, tech, live_url, liveUrl, github_url, githubUrl, video_url, featured, status } = parsed.data;
+    const finalTech = Array.isArray(tech) ? tech : (typeof tech === 'string' ? tech.split(',').map((s) => s.trim()).filter(Boolean) : []);
 
-    const finalTech = Array.isArray(tech) ? tech : (typeof tech === 'string' ? tech.split(',').map(s => s.trim()).filter(Boolean) : []);
-
-    const updatePayload = {
-      updated_at: new Date().toISOString()
-    };
+    const updatePayload = { updated_at: new Date().toISOString() };
     if (title !== undefined) updatePayload.title = title;
     if (slug !== undefined) updatePayload.slug = slug;
     if (category !== undefined) updatePayload.category = category;
@@ -86,47 +111,46 @@ export async function PUT(request) {
     if (status !== undefined) updatePayload.status = status;
 
     let query = supabaseAdmin.from('projects').update(updatePayload);
-    if (id) {
-      query = query.eq('id', id);
-    } else {
-      query = query.eq('slug', slug);
-    }
+    query = id ? query.eq('id', id) : query.eq('slug', slug);
 
     const { data, error } = await query.select().single();
-
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) {
+      console.error('Project update error:', error.message);
+      return NextResponse.json({ error: 'Failed to update project' }, { status: 500 });
+    }
 
     const affectedSlug = data?.slug || slug;
     await revalidateResource('projects', affectedSlug ? [`/projects/${affectedSlug}`] : [], 'update');
     return NextResponse.json({ success: true, data });
-  } catch (err) {
-    return NextResponse.json({ error: err.message || 'Server error' }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }
 
 export async function DELETE(request) {
-  const isAuth = await isAuthenticated();
-  if (!isAuth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
 
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
     const slug = searchParams.get('slug');
-    if (!id && !slug) return NextResponse.json({ error: 'ID or slug is required' }, { status: 400 });
-
-    let query = supabaseAdmin.from('projects').delete();
-    if (id) {
-      query = query.eq('id', id);
-    } else {
-      query = query.eq('slug', slug);
+    if ((!id || !/^\d+$/.test(id)) && (!slug || !/^[a-z0-9-]+$/i.test(slug))) {
+      return NextResponse.json({ error: 'Valid ID or slug is required' }, { status: 400 });
     }
 
+    let query = supabaseAdmin.from('projects').delete();
+    query = id ? query.eq('id', id) : query.eq('slug', slug);
+
     const { error } = await query;
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) {
+      console.error('Project delete error:', error.message);
+      return NextResponse.json({ error: 'Failed to delete project' }, { status: 500 });
+    }
 
     await revalidateResource('projects', slug ? [`/projects/${slug}`] : [], 'delete');
     return NextResponse.json({ success: true });
-  } catch (err) {
-    return NextResponse.json({ error: err.message || 'Server error' }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }

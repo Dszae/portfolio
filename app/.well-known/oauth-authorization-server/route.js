@@ -3,7 +3,6 @@ export async function GET() {
     issuer: 'https://www.dipeshsapkota7.com.np',
     authorization_endpoint: 'https://www.dipeshsapkota7.com.np/api/agent/auth',
     token_endpoint: 'https://www.dipeshsapkota7.com.np/api/agent/token',
-    registration_endpoint: 'https://www.dipeshsapkota7.com.np/api/agent/register',
     revocation_endpoint: 'https://www.dipeshsapkota7.com.np/api/agent/revoke',
     response_types_supported: [
       'token'

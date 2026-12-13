@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, useSyncExternalStore } from 'r
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { sanitizeHref } from '@/lib/urlSafety';
 
 const emptySubscribe = () => () => {};
 const getClientSnapshot = () => true;
@@ -157,9 +158,9 @@ export default function PortfolioEntryPopup() {
             >
               Dismiss
             </button>
-            {popup.link_url && (
+            {sanitizeHref(popup.link_url) && (
               <Link
-                href={popup.link_url}
+                href={sanitizeHref(popup.link_url)}
                 onClick={handleClose}
                 className="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs shadow-lg transition flex items-center justify-center"
               >

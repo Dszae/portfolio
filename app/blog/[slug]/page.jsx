@@ -8,6 +8,7 @@ import PagePagination from '@/components/PagePagination';
 import { getArticleBySlug, getArticles, getSiteSettings } from '@/lib/dataService';
 import { generatePageMetadata, buildArticleJsonLd } from '@/lib/seoEngine';
 import { getDevToArticle } from '@/lib/devtoArticles';
+import { sanitizeHref } from '@/lib/urlSafety';
 
 export const revalidate = 60;
 
@@ -153,9 +154,9 @@ export default async function DynamicArticlePage({ params }) {
             )}
 
 <div className="flex flex-wrap items-center gap-3 pt-6 border-t border-slate-200 dark:border-slate-800">
-              {article.live_url && (
+              {sanitizeHref(devto?.url || article.live_url) && (
                 <a
-                  href={devto?.url || article.live_url}
+                  href={sanitizeHref(devto?.url || article.live_url)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-4 py-2 rounded-xl bg-[#065F46] hover:bg-[#044E39] dark:bg-[#34D399] dark:hover:bg-[#6EE7B7] text-white dark:text-[#090B0E] font-semibold text-xs transition-colors inline-flex items-center gap-1.5"
@@ -163,9 +164,9 @@ export default async function DynamicArticlePage({ params }) {
                   <span>{devto?.html ? 'Discuss on DEV Community' : 'Read on DEV Community'}</span>
                 </a>
               )}
-              {article.local_url && (
+              {sanitizeHref(article.local_url) && (
                 <Link
-                  href={article.local_url}
+                  href={sanitizeHref(article.local_url)}
                   className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold text-xs transition-colors"
                 >
                   View Related Project Page

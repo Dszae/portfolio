@@ -16,9 +16,12 @@ export default function AdminLoginForm({ reason = '', sessionHours = 12, maxAtte
   const submitting = useRef(false);
   const usernameRef = useRef(null);
   const passwordRef = useRef(null);
+  const totpRef = useRef(null);
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [totp, setTotp] = useState('');
+  const [needTotp, setNeedTotp] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
@@ -40,6 +43,7 @@ export default function AdminLoginForm({ reason = '', sessionHours = 12, maxAtte
     const missing = {};
     if (!username.trim()) missing.username = 'Enter your username or email';
     if (!password) missing.password = 'Enter your password';
+    if (needTotp && !/^\d{6}$/.test(totp.trim())) missing.totp = 'Enter the 6-digit code';
     setFieldErrors(missing);
     if (missing.username) {
       usernameRef.current?.focus();
@@ -47,6 +51,10 @@ export default function AdminLoginForm({ reason = '', sessionHours = 12, maxAtte
     }
     if (missing.password) {
       passwordRef.current?.focus();
+      return;
+    }
+    if (missing.totp) {
+      totpRef.current?.focus();
       return;
     }
 
@@ -60,7 +68,11 @@ export default function AdminLoginForm({ reason = '', sessionHours = 12, maxAtte
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
-        body: JSON.stringify({ username: username.trim(), password }),
+        body: JSON.stringify({
+          username: username.trim(),
+          password,
+          ...(needTotp ? { totp: totp.trim() } : {}),
+        }),
       });
       const data = await response.json().catch(() => ({}));
 
@@ -73,11 +85,20 @@ export default function AdminLoginForm({ reason = '', sessionHours = 12, maxAtte
       if (response.status === 429) {
         setLockedFor(Number(data.retryAfterSeconds) || lockMinutes * 60);
         setPassword('');
+        setTotp('');
+      } else if (data.code === 'totp_required') {
+        setNeedTotp(true);
+        setError('');
+        setTimeout(() => totpRef.current?.focus(), 0);
+      } else if (data.code === 'invalid_totp') {
+        setNeedTotp(true);
+        setError('Incorrect authenticator code');
+        setTotp('');
+        setTimeout(() => totpRef.current?.focus(), 0);
       } else if (response.status === 401) {
-        const left = Number(data.attemptsRemaining);
-        const hint = Number.isFinite(left) && left <= 2 ? `. ${left} ${left === 1 ? 'attempt' : 'attempts'} left before a ${lockMinutes} minute lock` : '';
-        setError(`Incorrect username or password${hint}`);
+        setError('Incorrect username or password');
         setPassword('');
+        setTotp('');
         passwordRef.current?.focus();
       } else if (response.status === 503) {
         setError('Sign-in is not set up on this server. Add the admin credentials to the environment');
@@ -139,6 +160,30 @@ export default function AdminLoginForm({ reason = '', sessionHours = 12, maxAtte
         disabled={loading}
         error={fieldErrors.password}
       />
+
+      {needTotp && (
+        <div>
+          <label htmlFor="admin-totp" className={`${LABEL} mb-2`}>
+            Authenticator code
+          </label>
+          <input
+            ref={totpRef}
+            id="admin-totp"
+            name="totp"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            value={totp}
+            onChange={(event) => setTotp(event.target.value.replace(/\D/g, '').slice(0, 6))}
+            disabled={loading}
+            aria-invalid={Boolean(fieldErrors.totp)}
+            aria-describedby={fieldErrors.totp ? 'admin-totp-error' : undefined}
+            className={`${FIELD} tabular-nums tracking-[0.2em]`}
+          />
+          <FieldError id="admin-totp-error">{fieldErrors.totp}</FieldError>
+        </div>
+      )}
 
       <SubmitButton loading={loading} disabled={locked} loadingLabel="Signing in">
         {locked ? 'Sign-in locked' : 'Sign in'}
