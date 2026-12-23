@@ -719,6 +719,7 @@ export default function SiteLayout({ children, selectedImage, setSelectedImage }
                   { href: "/projects/sportivo", label: "Sportivo - Live Sports Platform" },
                   { href: "/projects/git-visualizer", label: "Git Visualizer (DAG Internals)" },
                   { href: "/projects/ioe-admission-guide", label: "IOE Admission Guide Portal" },
+                  { href: "https://pyqs.dipeshsapkota7.com.np/", label: "Prashna - IOE PYQs and Old Questions", external: true },
                   { href: "https://instagram.com/dsz.ae", label: "Sports Reels (Instagram)", external: true },
                   { href: "https://dszae.is-a.dev/", label: "All Tools and Repos (dszae.is-a.dev)", external: true },
                 ].map((item) => (
