@@ -7,6 +7,7 @@ import { getKnowledgeBase, retrievePortfolioContext } from '../lib/agent/knowled
 import { executeTool, ToolSchemas } from '../lib/agent/tools.js';
 import { checkRateLimit } from '../lib/agent/rateLimiter.js';
 import { ChatRequestSchema } from '../lib/agent/types.js';
+import { getArticles, DEFAULT_ARTICLES } from '../lib/dataService.js';
 
 async function runTestSuite() {
   console.log('🚀 Starting Portfolio AI Agent Verification Suite...\n');
@@ -144,6 +145,19 @@ async function runTestSuite() {
     assert.equal(blocked.allowed, false, 'Expected abusive IP to be blocked');
     assert.equal(blocked.remaining, 0);
     assert.ok(blocked.resetInSeconds > 0);
+  });
+
+  await test('Articles missing from the database are kept, and database rows win', async () => {
+    const [stored, ...missing] = DEFAULT_ARTICLES;
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async () => Response.json([{ id: 1, slug: stored.slug, title: stored.title, status: 'draft' }]);
+    try {
+      const articles = await getArticles();
+      assert.deepEqual(articles.map(a => a.slug), [stored.slug, ...missing.map(a => a.slug)]);
+      assert.equal(articles[0].status, 'draft');
+    } finally {
+      globalThis.fetch = realFetch;
+    }
   });
 
   console.log(`\n========================================`);
