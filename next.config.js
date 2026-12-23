@@ -111,6 +111,11 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: '/experience',
+        destination: '/resume',
+        permanent: true,
+      },
+      {
         source: '/cv',
         destination: '/resume',
         permanent: true,
